@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode d’emploi — Tapis Rouge</title>
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<style>
+  html { background: #0d0b09; }
+  body { margin: 0; color: var(--ivoire); font: 400 17px/1.65 var(--f-texte); -webkit-font-smoothing: antialiased; }
+  header { padding: 64px 24px 46px; text-align: center; border-bottom: 1px solid rgba(var(--or-rgb),.3);
+    background: radial-gradient(ellipse 60% 120% at 50% -20%, rgba(var(--lueur-rgb),.16), rgba(0,0,0,0) 70%), #000; }
+  header h1 { margin: 0; font: 900 clamp(34px, 6vw, 60px)/1.05 var(--f-titre); }
+  header p { margin: 16px auto 0; max-width: 620px; font: italic 400 21px/1.45 var(--f-voix); }
+  main { max-width: 780px; margin: 0 auto; padding: 10px 24px 90px; }
+  nav { margin: 34px 0 10px; padding: 18px 22px; border: 1px solid rgba(var(--or-rgb),.3); border-radius: 12px; background: #120f0b; }
+  nav ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+  nav a { color: var(--or-clair); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  h2 { margin: 58px 0 6px; font: 700 27px/1.2 var(--f-titre); color: var(--or-clair); }
+  h3 { margin: 30px 0 4px; font: 700 18px/1.3 var(--f-texte); color: var(--or); }
+  p, li { max-width: 70ch; }
+  a { color: var(--or-clair); }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 14px 50px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 17px/1 var(--f-titre); color: #1c1204; background: var(--or-degrade); }
+  kbd { display: inline-block; padding: 0 7px; border: 1px solid rgba(var(--or-rgb),.5); border-radius: 5px; font: 600 14px/1.6 var(--f-texte); color: var(--or-clair); background: #17130d; }
+  code { font: 600 15px/1 var(--f-texte); color: var(--or-clair); background: #17130d; padding: 2px 6px; border-radius: 4px; }
+  .note { margin: 18px 0; padding: 14px 18px; border-left: 3px solid var(--or); background: #15110c; border-radius: 0 10px 10px 0; }
+  .note.warn { border-color: #c03040; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid rgba(var(--or-rgb),.2); }
+  th { color: var(--or); font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  footer { text-align: center; color: var(--fume); font-size: 14px; padding: 30px; border-top: 1px solid rgba(var(--or-rgb),.2); }
+  @media (max-width: 640px) { nav ol { columns: 1; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="gold-text">Tapis Rouge</h1>
+  <p>Le mode d’emploi de vos soirées participatives (cérémonie, anniversaire, mariage, fête…) : préparer les slides, choisir un thème, brancher le projecteur, et laisser la salle jouer depuis ses téléphones.</p>
+</header>
+<main>
+<nav aria-label="Sommaire">
+  <ol>
+    <li><a href="#installer">Installer et lancer</a></li>
+    <li><a href="#comment">Comment ça marche</a></li>
+    <li><a href="#soirees">Plusieurs soirées, des mots de passe</a></li>
+    <li><a href="#apparence">L’apparence : thèmes et réglages</a></li>
+    <li><a href="#preparer">Préparer les slides</a></li>
+    <li><a href="#medias">Vidéos, sons et images</a></li>
+    <li><a href="#jourj">Le jour J : brancher</a></li>
+    <li><a href="#animer">Animer la cérémonie</a></li>
+    <li><a href="#equipes">Les équipes</a></li>
+    <li><a href="#blindtest">Le blind test sur scène</a></li>
+    <li><a href="#duel">Le duel d’équipes</a></li>
+    <li><a href="#danse">La battle de danse</a></li>
+    <li><a href="#chasse">La chasse aux références</a></li>
+    <li><a href="#arene">Le jeu d’arène</a></li>
+    <li><a href="#photobooth">Le photobooth et le mur de photos</a></li>
+    <li><a href="#final">Le grand final</a></li>
+    <li><a href="#decors">Décors animés et ouvertures</a></li>
+    <li><a href="#sons">Sons, musique et animations</a></li>
+    <li><a href="#plusieurs">Préparer à plusieurs</a></li>
+    <li><a href="#repetition">Faire une répétition</a></li>
+    <li><a href="#depannage">En cas de pépin</a></li>
+    <li><a href="#sauvegarde">Sauvegarde</a></li>
+  </ol>
+</nav>
+
+<h2 id="installer">Installer et lancer</h2>
+<ol class="steps">
+  <li><b>Décompressez le dossier.</b> Clic droit sur le fichier .zip → « Extraire tout… ». Rangez le dossier <code>tapis-rouge</code> où vous voulez (Bureau, Documents, clé USB). Ne lancez rien depuis l’intérieur du .zip.</li>
+  <li><b>Installez Node.js (une seule fois).</b> C’est le petit moteur qui fait tourner l’application. Sur <a href="https://nodejs.org/fr/download" target="_blank" rel="noopener">nodejs.org</a>, prenez la version <b>LTS</b> et installez-la en gardant les options proposées.</li>
+  <li><b>Double-cliquez sur <code>DEMARRER-Windows</code></b> (ou <code>DEMARRER-Mac</code> sur un Mac). Une fenêtre noire s’ouvre : c’est le serveur. <b>Laissez-la ouverte</b> tant que vous utilisez l’application. La page d’accueil s’ouvre toute seule dans votre navigateur : créez votre soirée, puis ouvrez sa régie.</li>
+  <li><b>Windows peut poser deux questions</b> la première fois. « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires » puis « Exécuter quand même ». Le pare-feu demande d’autoriser Node.js : cliquez sur « Autoriser ».</li>
+</ol>
+<p>Sur Mac, la première fois : clic droit sur <code>DEMARRER-Mac</code> → « Ouvrir », puis confirmez.</p>
+<div class="note">Au premier lancement, l’application télécharge un petit outil (environ 40 Mo) qui rend la cérémonie accessible depuis Internet. Faites ce premier lancement chez vous, avec une bonne connexion, quelques jours avant la soirée.</div>
+
+<h2 id="comment">Comment ça marche</h2>
+<p>Votre ordinateur (ou le site, dans la version en ligne) fait office de serveur. Chaque soirée a son adresse courte, par exemple <code>/anniversaire-julie</code>, et ses pages :</p>
+<table>
+  <tr><th>Page</th><th>Pour qui</th><th>Adresse</th></tr>
+  <tr><td>L’accueil</td><td>Toutes les soirées ; les créer, les copier, les supprimer (mot de passe principal).</td><td><code>localhost:3000</code></td></tr>
+  <tr><td>La régie</td><td>Vous : préparer les slides, puis piloter en direct.</td><td><code>/anniversaire-julie/regie</code></td></tr>
+  <tr><td>L’écran de projection</td><td>Le projecteur : c’est ce que voit la salle.</td><td><code>/anniversaire-julie/ecran</code></td></tr>
+  <tr><td>L’app des participants</td><td>Les invités, sur leur téléphone, via le code QR.</td><td><code>/anniversaire-julie</code></td></tr>
+  <tr><td>Le photobooth</td><td>L’iPad de la cabine photo.</td><td><code>/anniversaire-julie/cabine</code></td></tr>
+</table>
+<p>Toutes ces adresses sont rappelées dans la régie, bouton <b>« La soirée »</b>, avec un bouton « Copier ».</p>
+<p>Les collègues n’installent rien et ne créent aucun compte : ils scannent le code QR, choisissent un nom et un emblème, et c’est parti. Si leur téléphone se met en veille ou s’ils rechargent la page, ils retrouvent leurs points.</p>
+<p><b>Reprendre son compte.</b> Un collègue qui revient avec un autre téléphone, un autre navigateur ou après avoir vidé son navigateur n’a qu’à retaper le même nom (majuscules et accents n’ont pas d’importance). Si plus aucun téléphone n’est connecté sur ce compte, son téléphone affiche « Bon retour, Sophie ! » avec ses points et son équipe : « Oui, reprendre mon compte », et il retrouve tout, équipe comprise. « Non, je suis quelqu’un d’autre » crée un nouveau compte (« Sophie 2 »). Si le compte est encore utilisé sur un téléphone connecté, il n’est pas proposé. S’il s’est réinscrit sous un autre nom, la régie arrange ça : dans la liste des participants (onglet Animer), le bouton <b>⇄</b> à côté de son nouveau nom le rattache à son ancien compte (déconnecté) ; ses points s’additionnent et il retrouve son équipe.</p>
+<h3>Internet ou Wi-Fi ?</h3>
+<p>Quand l’ordinateur est connecté à Internet, l’application ouvre automatiquement une adresse publique sécurisée (elle se termine par <code>trycloudflare.com</code>). Les téléphones peuvent alors rejoindre <b>depuis la 4G/5G</b> : c’est le plus simple dans un cinéma. La pastille en haut de la régie affiche « Internet ✓ ».</p>
+<p>Sans Internet, l’application fonctionne quand même, mais les téléphones doivent être connectés <b>au même Wi-Fi</b> que l’ordinateur. La pastille affiche alors « Wi-Fi local seulement ».</p>
+<div class="note">L’adresse Internet change à chaque lancement. Ne l’imprimez pas à l’avance : projetez le code QR le soir même (slide « Connexion » ou touche <kbd>Q</kbd>).</div>
+
+<h2 id="soirees">Plusieurs soirées, des mots de passe</h2>
+<p>L’application garde autant de soirées que vous voulez : la cérémonie de fin d’année, l’anniversaire d’un ami, une fête d’enfants… Chacune a ses slides, ses médias, ses participants, ses points, son thème et son photobooth. Elles ne se mélangent jamais.</p>
+<ul>
+  <li><b>Le mot de passe principal</b> ouvre l’accueil (bouton « Gérer les soirées ») et toutes les régies. Sur un ordinateur où l’application tourne, l’ordinateur est reconnu : pas besoin de le taper. Ailleurs, c’est le code à 4 chiffres de la fenêtre noire, ou, en ligne, celui que vous avez choisi (bouton « Mot de passe principal » de l’accueil).</li>
+  <li><b>Le mot de passe d’une soirée</b> n’ouvre qu’elle : sa régie, son écran de projection et son photobooth. C’est celui-là que vous donnez à un ami à qui vous prêtez l’application, ou aux collègues qui préparent avec vous. Il se choisit à la création, et se change dans la régie (« La soirée »).</li>
+  <li><b>Les invités</b> n’ont besoin d’aucun mot de passe : le code QR les mène directement sur leur page.</li>
+</ul>
+<h3>Créer une soirée</h3>
+<p>Sur l’accueil, « Nouvelle soirée » : un titre, une adresse (proposée d’après le titre ; courte, c’est plus facile à taper), une date facultative, un modèle de thème, et un point de départ :</p>
+<ul>
+  <li><b>Vierge</b> : une slide de titre et le code QR, à compléter ;</li>
+  <li><b>L’exemple</b> : une cérémonie complète (nuage de mots, quiz, vidéo, entracte, classement, vote) pour voir ce que l’application sait faire ;</li>
+  <li><b>La copie d’une autre soirée</b> : ses slides, son thème et ses médias, sans ses participants ni ses photos. Pratique pour refaire une soirée l’année suivante.</li>
+</ul>
+<p>Décochez « Afficher sur la page d’accueil » pour une soirée privée : elle n’apparaît plus sur l’accueil (sauf pour le mot de passe principal), on la rejoint seulement par son adresse. Une soirée supprimée part à la corbeille du serveur, effacée au bout de 30 jours.</p>
+
+<h2 id="apparence">L’apparence : thèmes et réglages</h2>
+<p>Dans la régie, bouton <b>« Apparence »</b>. Six modèles servent de point de départ : <b>Cinéma</b> (velours rouge et dorures), <b>Anniversaire</b> (ballons, confettis), <b>Fête d’enfants</b> (couleurs vives, polices arrondies), <b>Mariage</b> (champagne, pétales, calligraphie), <b>Noël / fin d’année</b> (rouge et or, flocons) et <b>Sobre</b> (moderne, sans rideau). Un modèle règle d’un coup :</p>
+<ul>
+  <li>les couleurs, les polices, le rideau, le cadre de l’écran et le décor animé ;</li>
+  <li>les noms d’équipes proposés (les Ballons, les Lions, les Alliances…) et les emblèmes des téléphones ;</li>
+  <li>les cadres du photobooth.</li>
+</ul>
+<p>Ensuite, tout se retouche : la <b>couleur principale</b> (titres, boutons, chrono), la couleur du <b>rideau</b> et des accents, le <b>fond</b> et le <b>texte</b>, les trois <b>polices</b> (titres, phrases en italique, texte courant), le <b>rideau</b> (velours, satin ou aucun), le <b>cadre</b> (art déco, filet fin ou aucun), le <b>décor animé</b> et la famille de <b>cadres du photobooth</b>. L’aperçu montre le résultat tout de suite ; « Revenir au modèle » efface vos retouches.</p>
+<p>Le changement s’applique aussitôt partout, même pendant la soirée : écran de projection, téléphones, régie et photobooth. Le fond reste toujours sombre et le texte clair : c’est ce qui se lit le mieux sur un grand écran, dans une salle peu éclairée, et sur les téléphones.</p>
+<div class="note">Le décor animé du thème s’affiche sur les slides Titre, Connexion et Entracte. Une slide peut toujours choisir le sien (« Décor animé » dans l’éditeur), ou « Aucun ».</div>
+
+<h2 id="preparer">Préparer les slides</h2>
+<p>Dans l’onglet <b>Préparer</b>, la colonne de gauche est votre déroulé. Cliquez sur une slide pour la modifier, glissez-déposez pour changer l’ordre, et utilisez « Ajouter une slide » pour en créer une. Pour faire une slide qui ressemble à une autre (une question de plus, une deuxième catégorie…), <b>dupliquez-la</b> : bouton ⧉ sur la slide choisie dans la liste, bouton « ⧉ Dupliquer » au-dessus de l’éditeur, ou <kbd>Ctrl</kbd>+<kbd>D</kbd> (<kbd>Cmd</kbd>+<kbd>D</kbd> sur Mac). La copie arrive juste en dessous, avec les mêmes réglages et les mêmes médias, prête à être modifiée. L’aperçu à droite montre exactement ce que verra la salle. Tout est enregistré automatiquement.</p>
+<table>
+  <tr><th>Type</th><th>À quoi ça sert</th></tr>
+  <tr><td>Titre</td><td>Ouvrir la soirée ou annoncer une catégorie. Les rideaux s’ouvrent à chaque titre. Si vous voulez, le <a href="#photobooth">mur de photos du photobooth</a> s’affiche sous le titre.</td></tr>
+  <tr><td>Connexion</td><td>Le grand code QR, avec les prénoms des collègues qui arrivent en direct.</td></tr>
+  <tr><td>Formation des équipes</td><td>Après les inscriptions, un tirage au sort répartit toutes les stars dans des équipes aux noms de cinéma (8 par défaut). L’écran montre les noms qui rejoignent leur équipe un par un, puis toutes les équipes ; chaque téléphone affiche son équipe et ses coéquipiers.</td></tr>
+  <tr><td>Quiz</td><td>Une question avec chrono et points, de deux types au choix (« Type de réponse ») : <b>choix multiples</b> comme Kahoot (2 à 6 réponses), ou <b>réponse à écrire sur le téléphone</b>. Vous pouvez y joindre une image, une vidéo ou un son : parfait pour un blind test ou « qui a dit cette réplique ? ». Jusqu’à trois <b>indices</b> facultatifs apparaissent l’un après l’autre si la salle sèche (le premier après 10 secondes par défaut, le suivant après le même temps), dans un bandeau doré qui défile en bas de la slide (le plus récent d’abord), et sur les téléphones au-dessus des réponses. Un indice peut donc être long : il défile en entier.</td></tr>
+  <tr><td>Remise de prix</td><td>Une catégorie et ses lauréats, choisis à l’avance : chaque lauréat est présenté à son tour avec son image en grand et en entier, jamais rognée (une photo ou une fausse affiche de film, le texte se plaçant à droite), le titre d’un film (facultatif, par exemple « Mamma Mia ! ») et quelques mots. En option, la salle vote ensuite pour son lauréat préféré ; l’enveloppe s’ouvre alors sur le nom de la catégorie, puis le lauréat choisi par la salle.</td></tr>
+  <tr><td>Vote du public</td><td>La salle choisit le gagnant : les nommés entrent un par un pendant que la présentatrice les annonce (avec, si vous voulez, une photo et le titre d’un film sous leur nom), chacun vote, puis l’enveloppe s’ouvre devant tout le monde. Décochez « Faire entrer les nommés un par un » pour les afficher tous d’un coup. Sur les téléphones, chaque photo porte une petite loupe : la toucher ouvre l’affiche en grand (sans voter), on glisse pour passer aux autres, on pince ou on touche deux fois pour zoomer. Pareil pour la photo d’un lauréat dans une remise de prix.</td></tr>
+  <tr><td>Activité sur scène</td><td>Un jeu sur scène entre deux équipes : tirage au sort des équipes parmi les téléphones connectés (avec une animation, et chaque personne tirée est prévenue sur son téléphone), présentation de l’activité (photo, vidéo ou son, et consignes), puis l’équipe gagnante, choisie depuis la régie ou votée par la salle. En option, des points au classement pour les gagnants.</td></tr>
+  <tr><td>Battle de danse</td><td>Des volontaires (2 à 8, vous les choisissez dans la régie) reproduisent une chorégraphie : la vidéo passe en plein écran, puis tourne en fond pendant la battle, et toute la salle vote en direct. Option : deux équipes tirées au sort qui désignent leur danseur. Voir <a href="#danse">La battle de danse</a>.</td></tr>
+  <tr><td>Duel d’équipes</td><td>Deux des équipes formées s’affrontent sur scène : tirage au sort des deux équipes, puis de quelques stars de chacune (2 par défaut), un chrono à l’écran que vous lancez depuis la régie, puis vous désignez l’équipe gagnante. Toute l’équipe gagnante marque les points. Une équipe déjà tirée pour un duel ne l’est plus ensuite, ni une star déjà montée sur scène pour un duel.</td></tr>
+  <tr><td>Blind test sur scène</td><td>Une équipe tirée au sort (ou choisie par vous) monte sur scène et joue une musique de film. Les autres tapent le titre sur leur téléphone : la première équipe qui trouve gagne la manche et des points, et l’équipe qui a joué gagne aussi des points si la salle trouve dans le temps. Les propositions fausses s’affichent en nuage de mots. La musique de fond se coupe pendant que le groupe joue.</td></tr>
+  <tr><td>Nuage de mots</td><td>Chacun envoie quelques mots, le nuage grandit à l’écran.</td></tr>
+  <tr><td>Chasse aux références</td><td>Une image pleine de clins d’œil au cinéma : chacun touche sur son téléphone les références qu’il repère, puis choisit le film. À la fin, toutes les références sont entourées à l’écran. Voir <a href="#chasse">La chasse aux références</a>.</td></tr>
+  <tr><td>Jeu d’arène</td><td>Un jeu en direct sur l’écran géant : chaque téléphone devient une manette, chacun dirige son personnage, ramasse des objets de cinéma et les rapporte à la loge de son équipe. Voir <a href="#arene">Le jeu d’arène</a>.</td></tr>
+  <tr><td>Entracte</td><td>Un grand compte à rebours (aussi affiché sur les téléphones), un texte, et si vous voulez une musique, une vidéo ou une image, en boucle. Un carillon sonne à la fin. Ou bien le <a href="#photobooth">mur de photos du photobooth</a>, en direct.</td></tr>
+  <tr><td>Vidéo</td><td>Projeter un extrait. Pour poser des questions dessus, ajoutez ensuite des slides Quiz.</td></tr>
+  <tr><td>Son</td><td>Faire écouter un extrait (un disque tourne à l’écran pendant la lecture).</td></tr>
+  <tr><td>Image</td><td>Une photo, une affiche, un entracte.</td></tr>
+  <tr><td>Classement</td><td>Le podium des équipes (dès qu’elles sont formées) ou des stars, révélé place par place (4 à 10, puis 3e, 2e, 1re).</td></tr>
+  <tr><td>Grand final</td><td>La slide de fin : le podium des équipes (3e, 2e, roulement de tambour, puis l’équipe gagnante), les gagnants montent sur scène chercher leur récompense, l’écran passe au noir, puis la chanson lance la soirée dansante. Voir <a href="#final">Le grand final</a>.</td></tr>
+</table>
+<h3>Les points du quiz</h3>
+<p>Une bonne réponse rapporte entre 500 et 1000 points selon la rapidité (le double si vous choisissez « Double »). Une mauvaise réponse ne fait pas perdre de points. Vous pouvez cocher plusieurs bonnes réponses. Dès que tous les téléphones connectés ont répondu, la bonne réponse se révèle.</p>
+<h3>Le quiz à réponse écrite</h3>
+<p>Choisissez « Réponse à écrire sur le téléphone » dans « Type de réponse », puis tapez la <b>bonne réponse</b> et, si besoin, d’<b>autres réponses acceptées</b> (une par ligne, par exemple « Star Wars 5 » pour « L’Empire contre-attaque »). Chacun tape <b>une seule réponse</b> sur son téléphone, avec les mêmes points que le quiz à choix multiples.</p>
+<ul>
+  <li><b>Ce qui compte juste tout seul :</b> les majuscules, les accents, les articles (« le », « la »…), la ponctuation et les petites fautes de frappe (« titanik » pour « Titanic »). Les chiffres romains valent les chiffres (« épisode V » = « épisode 5 »). Un nombre doit être exact : 1997 ne compte pas pour 1998.</li>
+  <li><b>Pendant le jeu</b>, l’onglet <b>Animer</b> liste les réponses reçues, regroupées, avec ✓ (juste) ou ✗ (faux). Touchez une réponse pour la compter juste ou fausse, même après la révélation : les points sont recalculés. « Masquer » retire une réponse de l’écran (une blague de trop…).</li>
+  <li><b>À la révélation</b>, l’écran montre la bonne réponse, le nombre de bonnes réponses et les réponses les plus données.</li>
+</ul>
+<h3>Les notes</h3>
+<p>Chaque slide a un champ « Notes pour vous » : ce que vous voulez dire au micro. Elles s’affichent dans l’onglet Animer, jamais à l’écran.</p>
+<p>La présentation fournie est un exemple sur le thème de la soirée : modifiez-la, supprimez les slides d’exemple et ajoutez les vôtres.</p>
+
+<h2 id="medias">Vidéos, sons et images</h2>
+<ul>
+  <li><b>Vidéos : MP4</b> (format H.264). C’est le format le plus courant et il fonctionne partout. Les vidéos d’iPhone (.mov) ne s’affichent pas toujours : convertissez-les en MP4 avec <a href="https://handbrake.fr/" target="_blank" rel="noopener">HandBrake</a> (gratuit, préréglage « Fast 1080p30 »).</li>
+  <li><b>Sons : MP3.</b> Le son sort par l’ordinateur qui affiche l’écran de projection : reliez-le à la sono du cinéma.</li>
+  <li><b>Images :</b> JPG ou PNG.</li>
+  <li><b>Couper un extrait sans logiciel :</b> pour les vidéos et les sons, indiquez un <b>début</b> et une <b>fin</b> (en secondes, ou en minutes:secondes comme <code>1:25</code>). Pratique pour un blind test à partir d’une bande originale complète.</li>
+  <li><b>Lecture automatique :</b> cochée, la vidéo ou le son démarre dès que la slide apparaît. Sinon, lancez-le avec <kbd>P</kbd> ou le bouton « Lecture » de la régie.</li>
+  <li>Glissez-déposez un fichier sur la zone prévue, ou cliquez sur « Choisir un fichier ». Le bouton « Médiathèque » réutilise un fichier déjà envoyé.</li>
+</ul>
+<div class="note">Les fichiers sont copiés dans le dossier <code>media</code> de l’application : ils n’ont pas besoin d’Internet pour être projetés, même lourds.</div>
+
+<h2 id="jourj">Le jour J : brancher</h2>
+<ol class="steps">
+  <li><b>Branchez l’ordinateur sur secteur</b> et réglez la mise en veille de l’écran et de l’ordinateur sur « Jamais » dans les paramètres d’alimentation de Windows.</li>
+  <li><b>Connectez-le à Internet</b> (Wi-Fi du cinéma, ou partage de connexion depuis votre téléphone) puis lancez <code>DEMARRER-Windows</code>. Attendez la pastille « Internet ✓ » dans la régie.</li>
+  <li><b>Branchez le projecteur</b> et choisissez le mode <b>« Étendre »</b> (touches <kbd>Windows</kbd> + <kbd>P</kbd>). L’écran de l’ordinateur garde la régie ; le projecteur affiche ce que vous y déposez.</li>
+  <li><b>Cliquez sur « Ouvrir l’écran de projection »</b> dans la régie, glissez cette fenêtre sur le projecteur, puis cliquez dessus (« Lancer la projection ») : elle passe en plein écran et autorise le son.</li>
+  <li><b>Reliez le son</b> de l’ordinateur à la sono et testez une vidéo.</li>
+</ol>
+<h3>Avec un seul écran ?</h3>
+<p>Si l’ordinateur est en mode « Dupliquer », ouvrez seulement l’écran de projection et pilotez-le au clavier ou avec une télécommande de présentation. Vous pouvez aussi piloter <b>depuis votre téléphone</b> : ouvrez l’adresse des participants suivie de <code>/regie</code> et tapez le code de la régie (il est affiché dans la fenêtre noire et dans la carte « Connexion des téléphones » de l’onglet Animer).</p>
+
+<h2 id="animer">Animer la cérémonie</h2>
+<p>Passez dans l’onglet <b>Animer</b>. Le grand bouton doré fait toujours la prochaine chose logique, et son texte vous dit laquelle :</p>
+<table>
+  <tr><th>Slide</th><th>Clics successifs</th></tr>
+  <tr><td>Quiz</td><td>Question (et média) → les réponses s’affichent (ou le champ pour écrire) et le chrono démarre → la bonne réponse est révélée → slide suivante. Quiz à réponse écrite : corrigez les verdicts dans « Réponses en direct ». Indices : ils arrivent tout seuls ; « 💡 Donner l’indice maintenant » (ou la touche <kbd>I</kbd>) donne le suivant tout de suite, et la régie affiche « Indice 2 automatiquement dans 6 s ».</td></tr>
+  <tr><td>Remise de prix</td><td>La catégorie → 1er lauréat → lauréat suivant… → tous les lauréats → (vote du public → « Les votes sont clos » → l’enveloppe révèle le coup de cœur) → slide suivante.</td></tr>
+  <tr><td>Vote</td><td>La catégorie → « Faire entrer le 1er nommé » → nommé suivant… (chacun entre sous un éclat doré, à l’écran et sur les téléphones ; « Précédent » retire le dernier) → le vote s’ouvre → « Les votes sont clos » → l’enveloppe s’ouvre → slide suivante.</td></tr>
+  <tr><td>Activité sur scène</td><td>Titre → tirage au sort des équipes → l’activité → vainqueur : boutons « Victoire : … » ou « Égalité » dans la régie, ou bien vote → « Les votes sont clos » → révélation → slide suivante. Le bouton « Refaire le tirage au sort » relance un tirage. Les personnes tirées au jeu précédent ne sont pas reprises, sauf s’il n’y a pas assez de monde connecté (la régie le signale).</td></tr>
+  <tr><td>Battle de danse (volontaires)</td><td>Titre → choisissez les deux danseurs dans le panneau « Battle de danse » → « Présenter les danseurs » → « ▶ Lancer la vidéo de la chorégraphie » → « ▶ Lancer la battle (chrono et votes) » → la victoire s’affiche à la fin du chrono → slide suivante. Aussi : « ⟲ Relancer la vidéo », « +10 s au chrono ».</td></tr>
+  <tr><td>Battle de danse (équipes)</td><td>Titre → « Tirer au sort les deux équipes » → « Les équipes choisissent leur danseur » → « Valider les danseurs » → « ▶ Lancer la vidéo de la chorégraphie » → « ▶ Lancer la battle (chrono et votes) » → la victoire s’affiche à la fin du chrono (ou « Arrêter et afficher le vainqueur ») → slide suivante. Aussi : « Choisir » (vous désignez vous-même le danseur d’une équipe), « Changer les danseurs », « Refaire le tirage des équipes », « ⟲ Relancer la vidéo », « +10 s au chrono ».</td></tr>
+  <tr><td>Duel d’équipes</td><td>Titre (la musique démarre) → « Tirer au sort les deux équipes » → « Tirer au sort 2 stars par équipe » (chaque star tirée est prévenue sur son téléphone) → « Afficher le duel et le chrono » → « ▶ Lancer le chrono » → « Victoire : … » ou « Égalité » → slide suivante. Pendant le duel : pause, « +10 s », « −10 s », « Remettre le chrono au départ ». Aussi : « Refaire le tirage des stars », « Refaire le tirage des équipes », « Changer le vainqueur ».</td></tr>
+  <tr><td>Blind test sur scène</td><td>Titre → tirage au sort de l’équipe (le titre du film s’affiche en secret sur les téléphones de ses stars) → « C’est parti » : la salle propose des titres → dès qu’une proposition correspond, la manche s’arrête et l’écran annonce qui a trouvé, puis la vraie musique si vous l’avez ajoutée → slide suivante. Si personne ne trouve avant la fin du chrono, l’écran révèle le titre. Dans la régie : « Refaire le tirage au sort », ou choisissez vous-même l’équipe dans la liste ; « Valider » à côté d’une proposition accepte une bonne réponse que l’application aurait refusée ; « Annuler : ce n’était pas la bonne réponse » rouvre la manche et retire les points.</td></tr>
+  <tr><td>Nuage</td><td>Question → envois ouverts → envois clos → slide suivante.</td></tr>
+  <tr><td>Entracte</td><td>Le compte à rebours démarre tout seul (option). Boutons dans la régie : pause / reprise, +1 min, −1 min, recommencer. Le bouton doré passe à la slide suivante quand vous voulez.</td></tr>
+  <tr><td>Formation des équipes</td><td>Les équipes vides → « Tirer au sort les équipes » : les noms rejoignent leur équipe un par un → slide suivante. Dans la régie : « Refaire le tirage des équipes ».</td></tr>
+  <tr><td>Classement</td><td>Places 4 à 10 → 3e → 2e → 1re → slide suivante.</td></tr>
+  <tr><td>Grand final</td><td>Titre → 3e place → 2e place → roulement de tambour → l’équipe gagnante → « Montez sur scène ! » → « Passer l’écran au noir » (fondu, silence) → « ▶ Lancer la chanson » (l’écran reste noir). Boutons « ▶ Lecture » / « ❚❚ Pause » pour la chanson.</td></tr>
+</table>
+<h3>Raccourcis clavier (régie et écran de projection)</h3>
+<table>
+  <tr><td><kbd>→</kbd> <kbd>Espace</kbd> <kbd>Page suivante</kbd></td><td>Avancer (comme le grand bouton). Les télécommandes de présentation fonctionnent.</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>Page précédente</kbd></td><td>Revenir en arrière</td></tr>
+  <tr><td><kbd>P</kbd> / <kbd>R</kbd></td><td>Lecture-pause / rejouer la vidéo ou le son</td></tr>
+  <tr><td><kbd>+</kbd></td><td>10 secondes de plus au chrono</td></tr>
+  <tr><td><kbd>I</kbd></td><td>Donner tout de suite l’indice suivant (quiz)</td></tr>
+  <tr><td><kbd>Q</kbd></td><td>Afficher / masquer le code QR par-dessus tout (pour les retardataires). Il s’efface tout seul dès que vous avancez ou changez de slide.</td></tr>
+  <tr><td><kbd>L</kbd></td><td>Afficher / masquer le classement provisoire</td></tr>
+  <tr><td><kbd>B</kbd></td><td>Écran noir</td></tr>
+  <tr><td><kbd>M</kbd></td><td>Lancer / couper la musique de fond</td></tr>
+  <tr><td><kbd>F</kbd></td><td>Plein écran (sur l’écran de projection)</td></tr>
+</table>
+<h3>Ce que vous voyez en plus dans la régie</h3>
+<ul>
+  <li>Les réponses et les votes <b>en direct</b> (la salle ne voit les résultats qu’au moment où vous les révélez).</li>
+  <li>Vos notes, le déroulé complet (cliquez sur une slide pour y sauter) et la liste des participants avec leurs points.</li>
+  <li>Pour le nuage de mots : touchez un mot pour le masquer de l’écran s’il est déplacé.</li>
+  <li>Un pseudo inapproprié ? Le petit × à côté du nom retire le participant.</li>
+  <li>« Recommencer cette question » efface les réponses d’une slide et retire les points correspondants.</li>
+</ul>
+<p>Vous pouvez aussi modifier une slide pendant la soirée (par exemple compléter les nommés d’un vote au dernier moment) : l’écran se met à jour aussitôt.</p>
+
+<h2 id="equipes">Les équipes</h2>
+<p>Chaque collègue s’inscrit avec son propre téléphone, puis la slide <b>Formation des équipes</b> les répartit au hasard. Placez-la après la « Connexion », quand tout le monde est là.</p>
+<ul>
+  <li><b>Les noms :</b> 8 équipes aux noms de cinéma sont proposées (Les Pop-Corn Stars, Les Bobines d’Or, Les Claps de Fin…). Changez le nombre d’équipes (de 2 à 16), renommez-les, ou cliquez sur « Proposer d’autres noms ». L’émoji au début du nom devient le symbole de l’équipe. Vous pouvez renommer une équipe même après le tirage.</li>
+  <li><b>Le tirage :</b> toutes les personnes inscrites sont réparties, même si leur téléphone est en veille, en équipes de même taille à une personne près (40 personnes dans 8 équipes : 5 par équipe). À l’écran, chaque nom rejoint son équipe un par un, avec un petit clic, puis un « ta-daa » quand tout le monde est placé. Les téléphones affichent « Votre équipe » et les coéquipiers ; le nom de l’équipe reste ensuite sous le nom de chacun.</li>
+  <li><b>Les retardataires</b> rejoignent automatiquement l’équipe la moins nombreuse.</li>
+  <li><b>Changer quelqu’un d’équipe :</b> dans l’onglet <b>Animer</b>, la liste des participants a un menu à côté de chaque nom. Pour tout refaire : « Refaire le tirage des équipes » (les points déjà gagnés restent à chacun).</li>
+  <li><b>Les points :</b> chacun garde ses points (quiz…), et les jeux d’équipe (blind test, duel) donnent des points à chaque star de l’équipe. Les points d’une équipe sont, par défaut, <b>équitables</b> : le total des points de ses stars, ramené à la taille moyenne des équipes. Une équipe de 4 a plus de téléphones qui répondent qu’une équipe de 3 ; la pondération compense exactement cet écart. Exemple avec des équipes de 4 et de 3 (taille moyenne 3,5) : 4 000 pts à quatre et 3 000 pts à trois donnent 3 500 pts chacune. Si toutes les équipes ont la même taille, rien ne change. Quand les tailles diffèrent, le classement des équipes l’indique sous son titre (« Points pondérés selon la taille des équipes »). Dans « Points d’une équipe » (slide « Formation des équipes »), vous pouvez aussi choisir le simple total (les équipes nombreuses sont alors avantagées) ou la moyenne. Dès que les équipes sont formées, les slides « Classement » et le bouton « Classement » de l’onglet Animer affichent le classement des équipes (choisissez « Classer : les stars » pour un classement individuel) ; les téléphones affichent alors la place de leur équipe.</li>
+</ul>
+
+<h2 id="blindtest">Le blind test sur scène</h2>
+<p>Dans l’éditeur de la slide, tapez le <b>titre du film</b> à faire deviner. L’application est souple : « star wars », « STAR-WARS ! », « Stars Wars » ou « c’est star wars » sont acceptés, comme les accents oubliés et les petites fautes de frappe. Pour un titre qui a plusieurs noms, ajoutez-les dans « Autres réponses acceptées », un par ligne (par exemple « La Guerre des étoiles », ou « Harry Potter » pour un titre très long). Les titres à sous-titre sont reconnus par leur début : « Star Wars : Un nouvel espoir » accepte aussi « Star Wars ».</p>
+<p>Pour éviter les tricheries, une même personne ne peut faire qu’une proposition toutes les 2 secondes, et une liste de plusieurs films dans une seule proposition n’est pas acceptée. Les groupes déjà montés sur scène lors d’un blind test précédent, et le dernier groupe tiré au sort, ne sont pas repris tant qu’il reste des groupes qui n’ont pas joué.</p>
+<p><b>Par équipes :</b> si une slide « Formation des équipes » a été jouée avant, le blind test tire au sort une équipe. Toutes ses stars voient le titre du film en secret et ne peuvent pas proposer. Quand une star trouve, toute son équipe gagne la manche : chaque star de l’équipe reçoit les points, et chaque star de l’équipe qui a joué reçoit les siens. Sans équipes formées, le blind test tire au sort un téléphone (un groupe peut alors s’inscrire avec un seul téléphone, sous le nom du groupe).</p>
+<p><b>La musique de la slide :</b> ajoutez un MP3 dans « Musique de la slide », puis choisissez <b>quand</b> il est joué :</p>
+<ul>
+  <li><b>Dès que la slide s’affiche</b> (réglage de départ) : la musique démarre toute seule à l’arrivée de la slide, pendant le titre et le tirage au sort.</li>
+  <li><b>Quand la salle commence à deviner</b> : un blind test classique, l’extrait démarre au clic « C’est parti » et s’arrête dès qu’on trouve.</li>
+  <li><b>Après la réponse, pour comparer</b> : la vraie musique est jouée juste après la réponse, pour comparer avec la version de la scène.</li>
+</ul>
+<p>Pour ne pas partir du début de la chanson, tapez le moment voulu dans <b>Début</b> (en secondes, ou en minutes:secondes comme <code>1:25</code>) ; <b>Fin</b> arrête l’extrait où vous voulez. Pendant la cérémonie, les boutons « ▶ Lecture », « ❚❚ Pause » et « ⟲ Rejouer » de l’onglet <b>Animer</b> commandent cette musique à tout moment.</p>
+<p><b>Une vidéo pendant le chrono :</b> ajoutez-la dans « Vidéo projetée pendant le chrono ». Pendant le chrono, elle occupe tout l’écran, seule avec le compte à rebours ; elle démarre au clic « C’est parti » avec le chrono et s’arrête à la réponse (Début / Fin pour n’en montrer qu’un extrait). Elle est muette, pour qu’on entende l’équipe sur scène, sauf si vous cochez « Garder le son de la vidéo ». Une image fonctionne aussi.</p>
+<p>Si « Couper la musique quand la salle commence à deviner » est coché (réglage de départ), la musique de fond s’arrête au « C’est parti » pour qu’on entende bien l’équipe, et revient à la réponse ; la musique de la slide, si elle jouait depuis le début, s’éteint en fondu au même moment. Le bouton « ♫ Musique de fond » de l’onglet <b>Animer</b> (ou la touche M) coupe ou remet la musique de fond à tout moment.</p>
+<p><b>Sans titre saisi</b> (par exemple si chaque groupe choisit lui-même son film) : rien n’est reconnu automatiquement. Les propositions s’affichent dans la régie, et « Valider » à côté de la bonne donne la manche et les points.</p>
+
+<h2 id="duel">Le duel d’équipes</h2>
+<p>Un petit jeu sur scène où une équipe affronte une autre (mime, réplique culte, bruitages…). Le duel se joue entre les équipes formées par la slide <b>Formation des équipes</b>. Si elles ne sont pas encore formées (pendant une répétition, par exemple), le premier clic du duel les forme d’abord avec les stars connectées, puis tire au sort les deux équipes : le duel n’est jamais bloqué. La slide « Formation des équipes » affichera ensuite ces mêmes équipes.</p>
+<ol>
+  <li><b>Les deux équipes</b> : sur l’écran, deux cartes font défiler les équipes puis se posent l’une après l’autre, et le « VS » claque au milieu. Une équipe déjà tirée pour un duel précédent n’est plus tirée. Quand toutes les équipes ont joué, l’application en reprend et la régie vous prévient.</li>
+  <li><b>Les stars sur scène</b> : les places sous chaque équipe se remplissent une à une (2 stars par équipe par défaut, réglable de 1 à 10). Une star déjà montée sur scène pour un duel n’est plus tirée ; l’application choisit de préférence des téléphones connectés. Les stars tirées voient « C’est vous ! Montez sur scène » sur leur téléphone, leurs coéquipiers « Encouragez votre équipe ! ».</li>
+  <li><b>Le duel</b> : les consignes s’affichent avec le chrono (60 secondes par défaut, 0 = pas de chrono). Vous le lancez depuis la régie : « Action ! » et un clap à l’écran, le tic-tac des 5 dernières secondes, puis « Coupez ! ». Les téléphones affichent aussi le compte à rebours. Si vous avez ajouté une <b>musique</b>, elle démarre dès l’arrivée sur la slide, baisse pendant les tirages au sort pour laisser entendre la roulette, puis tourne en boucle jusqu’à la fin du duel : elle se met en pause avec le chrono et s’arrête en fondu à « Coupez ! » (ou quand vous désignez le vainqueur). « Début » permet de partir d’un moment précis. Une vidéo, elle, démarre quand le duel s’affiche.</li>
+  <li><b>Le vainqueur</b> : boutons « Victoire : … » ou « Égalité » dans l’onglet <b>Animer</b> (ou « Désigner le vainqueur » pour faire durer le suspense avec un roulement de tambour). Chaque star de l’équipe gagnante reçoit les points (1000 par défaut) ; en cas d’égalité, les deux équipes les reçoivent. Fanfare et confettis à l’écran.</li>
+</ol>
+<p>Un imprévu ? « Refaire le tirage des stars » (une star est absente), « Refaire le tirage des équipes », « Changer le vainqueur » (les points sont retirés) ou « Recommencer ce duel » : l’équipe et les stars de ce duel redeviennent disponibles pour les suivants.</p>
+
+<h2 id="danse">La battle de danse</h2>
+<p>Deux danseurs, une chorégraphie à reproduire, et c’est toute la salle qui décide.</p>
+<p><b>Les danseurs</b> (réglage « Les danseurs » de la slide) : par défaut, <b>des volontaires que vous choisissez</b>, 2 par défaut (« Nombre de danseurs », jusqu’à 8 ; pendant la cérémonie, « + Un danseur de plus » et « − Retirer le dernier » en ajoutent ou en retirent). À 2, ils sont face à face avec une jauge qui bascule de l’un à l’autre ; à partir de 3, ils sont en rangée, chacun avec sa barre de votes, et le meilleur se soulève. Dès que la slide s’affiche, chaque téléphone demande <b>« Voulez-vous monter sur scène pour danser ? »</b> (Oui / Non, modifiable jusqu’à la présentation des danseurs) ; l’écran compte les volontaires en direct, avec leurs emblèmes. Dans le panneau « Battle de danse » de l’onglet <b>Animer</b>, la liste des volontaires (avec leur équipe) : « Choisir » remplit la prochaine place libre, « 🎲 Tirer au sort parmi les volontaires » remplit les places vides au hasard. Vous pouvez aussi choisir n’importe qui : pour chaque danseur, une liste propose les volontaires d’abord, puis les autres stars inscrites (les connectées d’abord) ou un champ pour taper un nom (quelqu’un sans téléphone : il danse, mais ne marque pas de points). « Présenter les danseurs » les fait entrer face à face ; vous pouvez encore en changer à ce moment-là. Le danseur qui a le plus de voix reçoit les points (ex æquo : ils se les partagent), et toute la salle vote, sauf les danseurs. Les étapes 2 à 4 ci-dessous ne concernent que l’autre réglage, « Deux équipes tirées au sort ».</p>
+<ol>
+  <li><b>Préparer</b> : ajoutez la vidéo de la chorégraphie (MP4 conseillé ; Début / Fin pour n’en garder qu’un extrait), choisissez si elle tourne en boucle pendant la battle, la durée du chrono (60 secondes par défaut) et les points de l’équipe gagnante (1 000 par défaut). L’écran de projection télécharge la vidéo dès son ouverture : pendant la soirée, elle ne dépend pas du réseau.</li>
+  <li><b>Les deux équipes</b> : tirées au sort avec la même animation que le duel (de préférence des équipes qui n’ont pas encore dansé). Les téléphones des deux équipes sont prévenus.</li>
+  <li><b>Le choix des danseurs</b> : sur les téléphones des deux équipes, la liste des coéquipiers ; chacun touche celui qu’il envoie sur scène (il peut se choisir lui-même et changer d’avis). L’écran montre qui est le plus désigné. Dans la régie, « Choisir » à côté d’un nom vous permet de trancher. « Valider les danseurs » : le plus désigné de chaque équipe danse (au hasard en cas d’égalité, et un membre connecté tiré au sort si personne n’a choisi).</li>
+  <li><b>Les danseurs</b> : leurs noms défilent puis se posent face à face, « VS ». Leur téléphone leur dit « C’est vous ! Montez sur scène ». « Changer les danseurs » revient au choix.</li>
+  <li><b>La vidéo</b> : « ▶ Lancer la vidéo de la chorégraphie » la passe en plein écran, avec le son (la musique de fond se tait).</li>
+  <li><b>La battle</b> : « ▶ Lancer la battle » démarre le chrono sans couper la vidéo, qui continue en fond (en boucle si la case est cochée). En bas de l’écran, les deux danseurs et une jauge qui bascule en direct d’un côté à l’autre ; chaque vote fait s’envoler l’emblème du votant, chaque encouragement des cœurs et des flammes. Sur les téléphones, deux grandes cartes : toucher son favori pour voter (une voix par personne, on peut changer d’avis jusqu’à la fin), puis toucher encore pour l’encourager. Les danseurs ne votent pas ; les deux équipes en scène non plus, sauf si vous cochez « Les deux équipes en scène votent aussi » : elles encouragent leur danseur.</li>
+  <li><b>La victoire</b> : à la fin du chrono, le vote se ferme, la vidéo s’assombrit et l’écran annonce le danseur choisi par la salle, avec le nombre de voix. Chaque star de son équipe reçoit les points (égalité ou aucun vote : la moitié pour chaque équipe). Chacun voit sur son téléphone pour qui il avait voté.</li>
+</ol>
+<p>Un imprévu ? « ⟲ Relancer la vidéo » la reprend du début, « +10 s au chrono » prolonge la battle, « Recommencer cette battle » efface tout (les points sont retirés).</p>
+
+<h2 id="chasse">La chasse aux références</h2>
+<p>Une image fourmillant de références au cinéma (un objet culte, une affiche, un costume…). Le jeu : en repérer un maximum, le plus vite possible.</p>
+<ol>
+  <li><b>Préparer</b> : ajoutez l’image (la plus grande possible : elle remplit l’écran du cinéma ; la régie prévient si elle risque d’être floue). Cliquez ensuite sur chaque référence : un cercle apparaît, c’est la zone à toucher. Faites-le glisser pour le déplacer, réglez sa taille dans la liste (3 à 6 convient à la plupart des objets : il faut pouvoir la toucher du doigt) et écrivez le <b>film</b> et, si vous voulez, le <b>détail</b> (« le Vif d’or »). Un cercle orange n’a pas encore de film.</li>
+  <li><b>Pendant la cérémonie</b> : l’image et les règles s’affichent. « Lancer la chasse » démarre le chrono (2 minutes par défaut) et l’image apparaît sur les téléphones, où l’on zoome avec deux doigts ou les boutons + et −.</li>
+  <li><b>Toucher une référence</b> : le téléphone demande « De quel film s’agit-il ? ». Il propose 4 films par défaut ; « Films proposés » permet d’en mettre 3, 6 ou 8, ou la liste de <b>tous les films de l’image</b> par ordre alphabétique (on fait défiler, impossible de deviner par élimination). Bon film : la référence est entourée en vert et rapporte les points (200 par défaut, +50 % pour la première personne qui la trouve). Mauvais film : elle est perdue pour cette personne. Toucher à côté de toute référence donne 2 secondes de pénalité, pour qu’on ne tapote pas au hasard. Retoucher la même zone remontre les mêmes films : impossible de deviner en recommençant.</li>
+  <li><b>À l’écran</b> pendant la chasse : combien de références la salle a déjà repérées, les meilleurs détectives et les dernières trouvailles, sans jamais dire lesquelles. La régie voit qui a trouvé quoi.</li>
+  <li><b>La révélation</b> (à la fin du chrono, ou avec « Arrêter et révéler ») : les références s’allument l’une après l’autre avec leur numéro et leur film, et la liste à droite indique combien de personnes ont trouvé chacune (en rouge : personne). Les points sont ajoutés au classement. Chaque téléphone montre son score et toutes les références.</li>
+</ol>
+<p>Sous la liste, « Copier ou coller la liste des références » montre toutes les références en texte, une par ligne (position horizontale ; position verticale ; taille ; film ; détail). On peut la copier pour la garder, ou coller une liste préparée à l’avance puis « Remplacer les références par cette liste ». Les positions sont en pourcentage de l’image : si vous remplacez l’image par une version plus grande du même dessin, les références restent au bon endroit.</p>
+<p>Sans l’option « Demander le film », toucher la bonne zone suffit. « Recommencer cette chasse » efface les trouvailles et retire les points.</p>
+
+<h2 id="arene">Le jeu d’arène</h2>
+<p>Un jeu vidéo en direct sur l’écran géant, pour toute la salle. Chaque téléphone devient une manette : un joystick (posez le pouce n’importe où dans la grande zone et glissez), le bouton <b>Sprint</b> et « Où suis-je ? ». Chaque star est un personnage à son emblème, de la couleur de son équipe, avec son nom.</p>
+<ol>
+  <li><b>Échauffement</b> : dès que la slide est à l’écran, les règles s’affichent par-dessus le plateau et tout le monde peut déjà bouger. « Où suis-je ? » fait clignoter son personnage à l’écran.</li>
+  <li><b>La partie</b> : « Lancer la partie », puis 3, 2, 1… Action ! Des objets apparaissent : pop-corn (1 point), ticket et bobine (2), clap (3), étoile (5) et, régulièrement, un Oscar au centre (10). On les ramasse en passant dessus (6 au plus, et on ralentit un peu quand on est chargé), puis on les rapporte à la <b>loge</b> de son équipe pour marquer.</li>
+  <li><b>Les bousculades</b> : quand deux adversaires se rentrent dedans et que l’un des deux au moins porte quelque chose, tout ce qu’ils portent tombe au sol (à qui le ramasse !) et ils sont déboussolés une seconde, puis protégés quelques secondes. Un simple frôlement ne compte pas, et les coéquipiers ne se gênent pas. « Sprint » donne un coup d’accélérateur (toutes les 5 secondes) : pour filer… ou percuter. Avec 40 joueurs simulés qui foncent sans jamais esquiver, chacun se fait bousculer 4 à 5 fois par minute, et moins d’un joueur sur dix est déboussolé à un instant donné.</li>
+  <li><b>Les loges des autres</b> : passer chargé dans la loge d’une autre équipe, c’est lui faire cadeau de tout ce qu’on porte. Les points vont à cette équipe (partagés entre ses membres au classement général), et le téléphone de l’étourdi le lui fait savoir.</li>
+  <li><b>La fin</b> (2 minutes par défaut) : « Coupez ! », puis le classement des équipes de la partie et les meilleurs ramasseurs. Chaque point rapporté vaut 50 points au classement général (réglable, 0 = la partie ne compte pas).</li>
+</ol>
+<p>Si la partie devient trop agitée, décochez « Bousculades » dans la slide : la partie devient une simple course aux trésors. Avec les équipes formées, chaque équipe a sa loge et ses points sont pondérés selon sa taille, comme pour le reste de la soirée. Sans équipes, chacun joue pour soi, avec quatre loges communes. Une musique entraînante (« Musique de fond » de la slide) fait beaucoup ! Le jeu demande une connexion correcte : les personnages bougent avec un très léger retard si le réseau est lent. Sur un ordinateur, les flèches du clavier dirigent aussi le personnage (espace ou Maj : Sprint).</p>
+
+<h2 id="photobooth">Le photobooth et le mur de photos</h2>
+<p>Chaque soirée a son photobooth : un iPad (ou une tablette, ou un ordinateur avec webcam) devient une cabine photo, et les photos défilent en direct sur le grand écran.</p>
+<ol>
+  <li><b>La cabine.</b> Sur l’iPad, ouvrez <code>/votre-soiree/cabine</code> dans Safari (l’adresse exacte est dans « La soirée »), tapez le mot de passe de la soirée, autorisez l’appareil photo. Partager → « Sur l’écran d’accueil » l’ouvre ensuite en plein écran. Les invités choisissent un cadre, touchent l’écran, le compte à rebours part, et la photo s’envoie toute seule.</li>
+  <li><b>Les cadres</b> suivent le thème : pellicule, affiche, clap, drive-in… pour le cinéma ; carte, instantané, bandeau et pluie de fête, aux couleurs et aux motifs du thème (ballons, étoiles, pétales, flocons), pour les autres. Le titre et la date de la soirée y sont écrits. La roue dentée de la cabine choisit les cadres proposés, le compte à rebours, l’impression…</li>
+  <li><b>Le mur de photos.</b> Dans la régie, slide <b>Entracte</b> ou <b>Titre</b> : cochez « Afficher le mur de photos du photobooth ». Pendant l’entracte, les photos défilent en grand, avec « Passez au photobooth ! », le nombre de photos et le compte à rebours. Chaque nouvelle photo arrive aussitôt, avec « Nouvelle photo ! ». Sur une slide Titre, le titre passe en haut et les photos défilent dessous.</li>
+  <li><b>Toutes les photos</b> : <code>/votre-soiree/photos</code> pour les voir, en supprimer, les réimprimer ou tout télécharger en une fois (.zip).</li>
+</ol>
+<p>Seul l’écran de projection ouvert depuis la régie (bouton « Ouvrir l’écran de projection ») reçoit les photos, jamais les téléphones des invités. Si Internet coupe un moment, la cabine garde les photos (« Hors ligne · 2 en attente ») et les envoie dès que la connexion revient.</p>
+
+<h2 id="final">Le grand final</h2>
+<p>La slide de fin de la cérémonie. Mettez-la en dernier, après le dernier jeu. Dans l’éditeur : le titre (« L’Oscar de la meilleure équipe »), le podium (équipes ou stars), la récompense, la <b>chanson</b> qui lance la soirée dansante (avec « Début » pour partir d’un moment précis, par exemple le refrain) et ce qui s’affiche quand elle démarre : l’écran reste noir (par défaut) ou un rideau rouge tombe avec un texte (« Place à la danse ! »).</p>
+<ol>
+  <li><b>Le podium</b> : la 3e équipe, puis la 2e, se posent sur leurs marches. Puis le roulement de tambour, les projecteurs qui balaient la salle et un grand point d’interrogation sur la plus haute marche. Au clic suivant, l’équipe gagnante apparaît, avec fanfare, rayons dorés et pluie de confettis. Le classement est <b>figé au premier clic</b> : la régie vous le montre à l’avance, visible par vous seul, pour préparer la récompense.</li>
+  <li><b>Sur scène</b> : « Montez sur scène ! », le nom de l’équipe, chacun de ses membres et la récompense. Les téléphones des gagnants vibrent et leur disent de monter sur scène ; les autres affichent « Applaudissez … ! ».</li>
+  <li><b>L’écran noir</b> : une fois la récompense remise, « Passer l’écran au noir » fait passer l’écran au noir en fondu et coupe la musique de fond. Silence dans la salle. Les téléphones affichent « Chut… Les lumières s’éteignent… ».</li>
+  <li><b>La chanson</b> : au clic suivant, « ▶ Lancer la chanson » démarre la chanson ; l’écran reste noir. Si vous avez choisi le rideau, un rideau de velours rouge tombe avec le texte, puis l’écran repasse au noir. Les téléphones affichent « Place à la danse ! ».</li>
+</ol>
+<p>« Recommencer le grand final » (onglet Animer) rallume l’écran et revient au titre.</p>
+
+<h2 id="decors">Décors animés et ouvertures</h2>
+<p>Chaque slide peut recevoir une petite animation sur le thème du cinéma, choisie sous « Décor animé » dans l’éditeur de la slide. Elle se voit tout de suite dans l’aperçu.</p>
+<table>
+  <tr><th>Décor</th><th>Ce qu’on voit</th></tr>
+  <tr><td>Lumière de scène</td><td>Un faisceau de projecteur tombe du haut de l’écran, avec de la poussière dorée qui flotte dedans</td></tr>
+  <tr><td>Projecteurs d’avant-première</td><td>Quatre faisceaux balaient le ciel, comme devant un cinéma un soir de première</td></tr>
+  <tr><td>Ampoules de marquise</td><td>Le cadre doré devient une rangée d’ampoules qui clignotent en chenillard</td></tr>
+  <tr><td>Pellicule qui défile</td><td>Deux bandes de film traversent l’écran en biais</td></tr>
+  <tr><td>Pluie de paillettes dorées</td><td>Des confettis dorés tombent en scintillant, par-dessus la slide</td></tr>
+  <tr><td>Pop-corn qui saute</td><td>Des grains de pop-corn jaillissent du bas de l’écran</td></tr>
+  <tr><td>Flashs des photographes</td><td>Des flashs crépitent en bas et sur les côtés, comme sur un tapis rouge</td></tr>
+  <tr><td>Ciel étoilé et étoiles filantes</td><td>Des étoiles qui scintillent, et de temps en temps une étoile filante</td></tr>
+  <tr><td>Vieux film</td><td>Grain, rayures et scintillement d’une vieille bobine</td></tr>
+</table>
+<p>Le bouton « Mettre ce décor sur toutes les slides » applique le même décor partout ; vous pouvez ensuite le changer slide par slide. Quand deux slides qui se suivent ont le même décor, l’animation continue sans interruption.</p>
+<p><b>Ouverture</b> : une animation jouée une fois quand la slide arrive à l’écran, avant que le rideau s’ouvre.</p>
+<ul>
+  <li><b>Compte à rebours de film 5, 4, 3, 2, 1</b> : l’amorce des vieilles bobines, avec son bip à chaque chiffre. Idéal pour la première slide : il démarre quand vous cliquez sur « Lancer la projection ».</li>
+  <li><b>Clap de cinéma</b> : un clap entre à l’écran avec le titre de la cérémonie et le numéro de la slide comme « scène », et claque. Parfait avant une activité sur scène.</li>
+</ul>
+<p>« ▶ Voir l’ouverture dans l’aperçu » la montre dans la régie. Pendant la cérémonie, « Rejouer l’ouverture » (onglet <b>Animer</b>) la relance sur l’écran. Les téléphones n’affichent ni décor ni ouverture.</p>
+
+<h2 id="sons">Sons, musique et animations</h2>
+<p>Tous les sons sont joués par l’écran de projection : reliez l’ordinateur qui projette à la sono. Les réglages se trouvent dans l’onglet <b>Préparer</b>, bouton <b>Sons, musique et animations</b> sous le titre de la cérémonie.</p>
+<h3>Les animations d’ambiance</h3>
+<p>Sur toutes les slides, l’écran de projection vit un peu : des halos de projecteurs glissent lentement sur le velours, une poussière dorée monte, deux points de lumière courent le long du cadre doré, un reflet passe sur les titres dorés, et un éclat de lumière traverse l’écran à chaque changement de slide, pendant que le contenu entre en douceur. Les victoires, le podium et les bonnes réponses font pleuvoir des <b>confettis</b>. Tout cela se coupe d’un clic avec la case « Animations d’ambiance » (les décors animés choisis slide par slide restent). Si l’ordinateur qui projette est ancien et que l’image saccade, décochez-la.</p>
+<h3>Les effets sonores</h3>
+<p>Ce sont des enregistrements de vrais instruments d’orchestre (trompettes, cors, trombones, tuba, timbales, caisse claire, cymbales, glockenspiel, cloches tubulaires) :</p>
+<table>
+  <tr><th>Moment</th><th>Son</th></tr>
+  <tr><td>Ouverture de l’enveloppe</td><td>Roulement de caisse claire et de timbales qui monte, montée de cymbale, puis coup de cymbale et fanfare de cuivres au moment où le nom apparaît</td></tr>
+  <tr><td>Victoire d’une équipe, 1<sup>re</sup> place du podium</td><td>Fanfare de cuivres avec cymbales</td></tr>
+  <tr><td>Chaque lauréat, places du podium, équipes formées</td><td>« Ta-daa » de cuivres</td></tr>
+  <tr><td>Bonne réponse d’un quiz</td><td>Arpège de glockenspiel et triangle</td></tr>
+  <tr><td>Tirage au sort</td><td>Bloc de bois pendant que la roulette tourne, glockenspiel quand un nom se pose</td></tr>
+  <tr><td>Délibération du jury</td><td>Roulement continu, jusqu’à l’annonce</td></tr>
+  <tr><td>5 dernières secondes d’un chrono</td><td>Tic-tac de bloc de bois</td></tr>
+  <tr><td>Fin d’un entracte</td><td>Cloches tubulaires « ding-dong »</td></tr>
+  <tr><td>Ouvertures, début et fin du chrono d’un duel (« Action ! », « Coupez ! »)</td><td>Claquement d’un vrai clap en bois, bip de l’amorce</td></tr>
+</table>
+<p>Une case permet de les couper et un curseur règle leur volume. Le bouton ▶ de chaque son le joue sur votre ordinateur. Pendant les fanfares et le roulement, la musique de fond baisse un peu, puis remonte.</p>
+<p><b>Mettre votre propre son :</b> bouton « Remplacer… » à côté du son, puis choisissez un fichier (MP3, WAV…) ou un fichier déjà dans la médiathèque. « Son d’origine » revient au son fourni. Pour l’enveloppe, le son démarre quand l’enveloppe apparaît et le nom s’affiche 5,4 secondes plus tard : placez le moment fort de votre son à cet endroit. Pour la roulette, prenez un son très court. Des banques gratuites comme Pixabay (pixabay.com/sound-effects) ou Mixkit (mixkit.co/free-sound-effects) proposent des sons que vous pouvez télécharger et utiliser.</p>
+<p class="small">Les sons fournis sont composés à partir des bibliothèques d’échantillons VSCO 2 Community Edition et Versilian Community Sample Library (Versilian Studios), placées dans le domaine public (licence CC0). Détails dans <code>public/sons/LICENCES.txt</code>.</p>
+<h3>La musique de fond</h3>
+<ul>
+  <li>Choisissez un MP3 dans « Sons, musique et animations » : c’est la musique de la cérémonie, jouée en boucle.</li>
+  <li>Lancez-la ou coupez-la à tout moment depuis l’onglet <b>Animer</b> (bouton « Musique de fond », curseur de volume) ou avec la touche <kbd>M</kbd>.</li>
+  <li>Chaque slide a un réglage « Musique de fond quand cette slide apparaît » : ne rien changer, lancer la musique de la cérémonie, lancer une autre musique (par exemple pendant un jeu sur scène), ou couper la musique.</li>
+  <li>La musique baisse toute seule pendant les vidéos et les extraits sonores des slides, puis remonte.</li>
+</ul>
+<p>Choisissez des musiques libres de droits ou dont vous avez le droit d’usage.</p>
+
+<h2 id="plusieurs">Préparer à plusieurs (version en ligne)</h2>
+<p>Quand l’application est en ligne (voir le guide « Mise en ligne »), chaque personne ouvre l’adresse de la régie de la soirée dans son navigateur, tape son prénom et le mot de passe de la soirée. Tout le monde peut travailler en même temps :</p>
+<ul>
+  <li>chaque slide s’enregistre séparément, au fil de la frappe ;</li>
+  <li>les initiales des collègues connectés apparaissent en haut de la régie, et à côté de la slide sur laquelle chacun travaille ;</li>
+  <li>si quelqu’un est déjà sur la même slide que vous, un bandeau vous prévient : répartissez-vous les slides plutôt que de modifier le même champ en même temps.</li>
+</ul>
+<p>Le soir de la cérémonie, ouvrez la régie sur l’ordinateur qui projette, puis « Ouvrir l’écran de projection ». L’écran télécharge d’abord toutes les vidéos et tous les sons (« Préchargement des médias ») : attendez « Médias prêts » avant de commencer. Une coupure de réseau passagère n’interrompra alors pas un extrait en cours.</p>
+
+<h2 id="repetition">Faire une répétition</h2>
+<p>Quelques jours avant, faites un essai avec deux ou trois collègues sur leurs téléphones, idéalement dans la salle. Ensuite, dans l’onglet Animer, carte « Nouvelle session » : <b>« Tout effacer »</b> remet la soirée à zéro (participants, réponses, points). Vos slides ne sont pas touchées.</p>
+
+<h2 id="depannage">En cas de pépin</h2>
+<h3>Les téléphones n’arrivent pas à se connecter</h3>
+<ul>
+  <li>Regardez la pastille en haut de la régie. Si elle n’affiche pas « Internet ✓ », l’ordinateur n’a pas accès à Internet : les téléphones doivent alors être sur le même Wi-Fi que lui.</li>
+  <li>Certains Wi-Fi publics isolent les appareils entre eux. Dans ce cas, le plus simple est de connecter l’ordinateur à Internet (partage de connexion de votre téléphone) pour que les collègues rejoignent en 4G/5G.</li>
+  <li>Si le pare-feu de Windows a été refusé au premier lancement, le mode Wi-Fi local ne marche pas, mais le mode Internet, lui, fonctionne quand même.</li>
+</ul>
+<h3>Pas de son</h3>
+<p>Cliquez une fois sur l’écran de projection (les navigateurs exigent un clic avant de jouer du son), puis vérifiez le volume de l’ordinateur et la sortie audio choisie.</p>
+<h3>La fenêtre noire a été fermée</h3>
+<p>Relancez <code>DEMARRER-Windows</code> : slides, participants et points sont conservés. L’adresse Internet aura changé : réaffichez le code QR (<kbd>Q</kbd>) pour que les téléphones se reconnectent ; chacun retrouvera ses points.</p>
+<h3>Une vidéo reste noire</h3>
+<p>Le format n’est pas lu par le navigateur : convertissez-la en MP4 (voir plus haut).</p>
+<h3>Le port 3000 est déjà utilisé</h3>
+<p>L’application prend automatiquement le suivant (3001, 3002…) : l’adresse exacte est indiquée dans la fenêtre noire.</p>
+
+<h2 id="sauvegarde">Sauvegarde</h2>
+<p>Tout se trouve dans le dossier <code>data</code> de l’application : la configuration, puis un dossier par soirée dans <code>data/diaporamas</code> (slides, thème, points, médias et photos du photobooth). Pour sauvegarder ou changer d’ordinateur, copiez simplement tout le dossier de l’application. Le lien « Exporter » de la régie télécharge les slides et le thème d’une soirée (sans les médias) ; « Importer » les reprend dans une autre.</p>
+</main>
+<footer>Tapis Rouge — soirées participatives</footer>
+</body>
+</html>

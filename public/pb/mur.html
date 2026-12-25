@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/pb/icon-180.png">
+<title>Mur de photos</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<style>
+/* polices et couleurs : celles du thème de la soirée (le thème Cinéma garde les polices d'origine du photobooth) */
+:root{--pb-ui:"Barlow Condensed",system-ui,sans-serif;--pb-titre:Limelight,Georgia,serif}
+html:not(.th-cinema){--pb-ui:var(--f-texte);--pb-titre:var(--f-titre)}
+:root{--bg:var(--fond);--gold:var(--or);--cream:var(--ivoire);--chrome:15vh}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,color-mix(in srgb,var(--velours) 40%,var(--bg)),var(--bg) 75%);color:var(--cream);font:500 18px/1.4 var(--pb-ui)}
+body.titled{--chrome:31vh}
+body.hide-cursor,body.embed{cursor:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Rideau de cinéma */
+.curtain{position:fixed;top:0;bottom:0;width:8.5vw;z-index:1;
+  background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 25%,transparent 70%,rgba(0,0,0,.55)),
+             repeating-linear-gradient(90deg,var(--rideau-6) 0,var(--rideau-3) 1.4vw,var(--rideau-4) 2vw,var(--rideau-3) 2.6vw,var(--rideau-6) 4vw)}
+.th-rideau-aucun .curtain,.th-rideau-aucun .valance{display:none}
+.curtain.l{left:0}
+.curtain.r{right:0;transform:scaleX(-1)}
+.valance{position:fixed;top:0;left:0;right:0;height:4.2vh;z-index:2;
+  background:repeating-linear-gradient(90deg,var(--rideau-5) 0,var(--rideau-3) 1.2vw,var(--rideau-5) 2.4vw);
+  box-shadow:0 .4vh 0 var(--gold),0 1.4vh 2vh rgba(0,0,0,.6)}
+
+main{position:fixed;inset:0;z-index:3;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;padding:6vh 10vw 2.5vh}
+
+/* Enseigne lumineuse (paramètre ?titre=) */
+.marquee{display:none;padding:1.1vh;border-radius:1.4vh;background:radial-gradient(circle,var(--or-1) 0 .38vh,var(--or) .5vh,transparent .62vh) 0 0/2.2vh 2.2vh,var(--or-fonce);animation:bulbs 1.2s steps(2) infinite;box-shadow:0 0 4vh rgba(var(--or-rgb),.35)}
+.titled .marquee{display:block}
+@keyframes bulbs{50%{background-position:1.1vh 0,0 0}}
+.marquee span{display:block;background:var(--panel-0);border-radius:.8vh;padding:.4vh 3vw .9vh;font:400 clamp(28px,9vh,140px)/1.05 var(--pb-titre);color:var(--gold);text-shadow:0 0 2vh rgba(var(--or-rgb),.55);white-space:nowrap}
+
+/* Écran photo */
+.screen{position:relative;aspect-ratio:1920/1320;width:min(80vw,calc((100vh - var(--chrome)) * 1.4545))}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translateY(1.6vh) rotate(var(--r,0deg)) scale(.985);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 1.6vh 2.4vh rgba(0,0,0,.7))}
+.ph.in{opacity:1;transform:rotate(var(--r,0deg))}
+.badge{position:absolute;top:-2.2vh;left:3%;z-index:2;padding:.6vh 1.4vw;border-radius:99px;background:var(--gold);color:var(--sur-or);font:700 clamp(16px,3.4vh,44px)/1 var(--pb-ui);opacity:0;transform:translateY(-1vh) rotate(-3deg);transition:opacity .4s,transform .4s}
+.badge.on{opacity:1;transform:rotate(-3deg)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:1vh;border:.3vh dashed rgba(var(--ivoire-rgb),.3);border-radius:1vh}
+.empty b{font:400 clamp(24px,6vh,90px)/1.1 var(--pb-titre);color:var(--gold)}
+.empty span{font-size:clamp(16px,3.2vh,44px)}
+.empty[hidden]{display:none}
+
+footer{font:600 clamp(16px,3.6vh,48px)/1 var(--pb-ui);display:flex;gap:1.2vw;align-items:center;white-space:nowrap}
+footer .dot{width:.9vh;height:.9vh;border-radius:50%;background:var(--gold)}
+footer .count{color:var(--fume)}
+
+#fs{position:fixed;right:1.2vw;bottom:1.2vh;z-index:5;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(var(--ivoire-rgb),.4);background:rgba(var(--fond-rgb),.7);color:var(--cream);font:600 18px/1 var(--pb-ui);cursor:pointer;transition:opacity .4s}
+#fs:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide-cursor #fs,.embed #fs{opacity:0;pointer-events:none}
+#live{position:fixed;left:1.2vw;bottom:1.4vh;z-index:5;width:12px;height:12px;border-radius:50%;background:#7bd389;opacity:.0;transition:opacity .4s}
+#live.off{background:#ff7a6b;opacity:.9}
+</style>
+</head>
+<body>
+<div class="curtain l"></div>
+<div class="curtain r"></div>
+<div class="valance"></div>
+<main>
+  <div class="marquee"><span id="title">Entracte</span></div>
+  <div class="screen" id="screen">
+    <img class="ph" alt="">
+    <img class="ph" alt="">
+    <div class="badge" id="badge">Nouvelle photo !</div>
+    <div class="empty" id="empty"><b>Silence, on tourne…</b><span>Les premières photos arrivent bientôt.</span></div>
+  </div>
+  <footer><span id="msg">Passez au photobooth !</span><span class="dot"></span><span class="count" id="count">0 photo</span></footer>
+</main>
+<button id="fs" type="button">Plein écran</button>
+<div id="live" title="Connexion perdue"></div>
+
+<script src="/assets/theme.js"></script>
+<script src="/pb/common.js"></script>
+<script>
+{
+  const qs = new URLSearchParams(location.search);
+  // le clin d'œil de l'attente : cinéma ou fête
+  if (!document.documentElement.classList.contains('th-cinema')) document.querySelector('#empty b').textContent = 'Souriez !';
+  const $ = (id) => document.getElementById(id);
+  const titre = qs.get('titre');
+  const msg = qs.has('msg') ? qs.get('msg') : 'Passez au photobooth !';
+  const dur = Math.min(60, Math.max(3, Number(qs.get('duree')) || 7));
+  if (titre) { document.body.classList.add('titled'); $('title').textContent = titre; }
+  if (qs.get('embed') === '1') document.body.classList.add('embed');
+  if (msg) $('msg').textContent = msg; else { $('msg').remove(); document.querySelector('footer .dot').remove(); }
+
+  const layers = Array.from(document.querySelectorAll('.ph'));
+  let front = 0, list = [], order = [], prio = [], shownId = null, timer = null, lastSwitch = 0, running = false, again = false, tilt = 1;
+  let code = '';
+
+  const byId = (id) => list.find((p) => p.id === id);
+  function setCount() {
+    const n = list.length;
+    $('count').textContent = `${n} photo${n > 1 ? 's' : ''}`;
+  }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function nextFromOrder() {
+    if (!order.length) {
+      order = shuffle(list.map((p) => p.id));
+      if (order.length > 1 && order[0] === shownId) order.push(order.shift());
+    }
+    return order.shift();
+  }
+
+  async function showPhoto(p, isNew) {
+    const img = layers[1 - front];
+    img.src = p.url;
+    try { await img.decode(); } catch (e) { return false; }
+    tilt = -tilt;
+    img.style.setProperty('--r', (tilt * (0.4 + Math.random() * 0.8)).toFixed(2) + 'deg');
+    img.classList.add('in');
+    layers[front].classList.remove('in');
+    front = 1 - front;
+    shownId = p.id;
+    lastSwitch = performance.now();
+    $('badge').classList.toggle('on', !!isNew);
+    $('empty').hidden = true;
+    return true;
+  }
+
+  async function tick() {
+    if (running) { again = true; return; }
+    running = true;
+    clearTimeout(timer);
+    let delay = dur;
+    try {
+      if (!list.length) {
+        layers.forEach((l) => l.classList.remove('in'));
+        $('badge').classList.remove('on');
+        $('empty').hidden = false;
+        shownId = null;
+        delay = 3;
+      } else {
+        let shown = false, tries = 0;
+        while (!shown && tries++ < 5 && list.length) {
+          const isNew = prio.length > 0;
+          const id = isNew ? prio.shift() : nextFromOrder();
+          const p = byId(id);
+          if (!p) continue;
+          shown = await showPhoto(p, isNew);
+          if (shown && isNew) delay = Math.max(dur, 10);
+        }
+      }
+    } finally {
+      running = false;
+      timer = setTimeout(tick, delay * 1000);
+      if (again) { again = false; kick(); }
+    }
+  }
+
+  // Nouvelle photo : on l'affiche dès que la précédente a eu au moins 1,5 s d'écran
+  function kick() {
+    clearTimeout(timer);
+    const wait = Math.max(0, 1500 - (performance.now() - lastSwitch));
+    timer = setTimeout(tick, wait);
+  }
+
+  function addPhoto(p, priority) {
+    if (!byId(p.id)) list.push(p);
+    if (priority && !prio.includes(p.id)) prio.push(p.id);
+    setCount();
+  }
+  function removePhoto(id) {
+    list = list.filter((p) => p.id !== id);
+    order = order.filter((x) => x !== id);
+    prio = prio.filter((x) => x !== id);
+    setCount();
+    if (shownId === id || !list.length) kick();
+  }
+
+  async function sync(first) {
+    try {
+      const r = await fetch(PB.BASE + '/api/pb/photos', { headers: { 'x-code': code }, cache: 'no-store' });
+      if (r.status === 401) { code = await PB.gate('Code incorrect.'); return sync(first); }
+      if (!r.ok) return;
+      const { photos } = await r.json();
+      const ids = new Set(photos.map((p) => p.id));
+      list.filter((p) => !ids.has(p.id)).forEach((p) => removePhoto(p.id));
+      const now = Date.now();
+      photos.forEach((p) => { if (!byId(p.id)) addPhoto(p, !first && now - p.ts < 120000); });
+      if (first || prio.length) kick();
+    } catch (e) { /* réseau : on réessaiera */ }
+  }
+
+  function connect() {
+    const es = new EventSource(PB.BASE + '/api/pb/stream?code=' + encodeURIComponent(code));
+    es.addEventListener('hello', () => { $('live').classList.remove('off'); sync(false); });
+    es.addEventListener('photo', (e) => {
+      try { addPhoto(JSON.parse(e.data), true); kick(); } catch (err) {}
+    });
+    es.addEventListener('remove', (e) => {
+      try { removePhoto(JSON.parse(e.data).id); } catch (err) {}
+    });
+    es.onerror = () => { $('live').classList.add('off'); };
+  }
+
+  // Curseur et bouton plein écran masqués après 3 s sans bouger la souris
+  let idle;
+  function wake() {
+    document.body.classList.remove('hide-cursor');
+    clearTimeout(idle);
+    idle = setTimeout(() => document.body.classList.add('hide-cursor'), 3000);
+  }
+  addEventListener('mousemove', wake);
+  wake();
+  $('fs').addEventListener('click', () => {
+    const el = document.documentElement;
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    } catch (e) {}
+  });
+
+  (async () => {
+    setCount();
+    code = await PB.ensureCode();
+    await sync(true);
+    connect();
+    setInterval(() => sync(false), 60000);
+  })();
+}
+</script>
+</body>
+</html>

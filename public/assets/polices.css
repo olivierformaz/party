@@ -1,0 +1,51 @@
+/* Polices des thèmes (licence SIL OFL, fichiers dans /fonts) : le navigateur ne télécharge que celles qu'il affiche.
+   Les polices à une seule graisse couvrent toutes les graisses (pas de faux gras). */
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin-600-normal.woff2') format('woff2'); font-weight: 600 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Lilita One'; src: url('/fonts/lilita-one-latin-400-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-400-italic.woff2') format('woff2'); font-weight: 100 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-700-italic.woff2') format('woff2'); font-weight: 600 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Pacifico'; src: url('/fonts/pacifico-latin-400-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Pacifico'; src: url('/fonts/pacifico-latin-400-normal.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Cormorant Garamond'; src: url('/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); font-weight: 100 600; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('/fonts/cormorant-garamond-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('/fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2'); font-weight: 100 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('/fonts/cormorant-garamond-latin-700-italic.woff2') format('woff2'); font-weight: 700 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Great Vibes'; src: url('/fonts/great-vibes-latin-400-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Great Vibes'; src: url('/fonts/great-vibes-latin-400-normal.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Raleway'; src: url('/fonts/raleway-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Raleway'; src: url('/fonts/raleway-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Raleway'; src: url('/fonts/raleway-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Raleway'; src: url('/fonts/raleway-latin-400-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Mountains of Christmas'; src: url('/fonts/mountains-of-christmas-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Mountains of Christmas'; src: url('/fonts/mountains-of-christmas-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-400-italic.woff2') format('woff2'); font-weight: 100 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/montserrat-latin-700-italic.woff2') format('woff2'); font-weight: 600 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Lora'; src: url('/fonts/lora-latin-400-normal.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Lora'; src: url('/fonts/lora-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Lora'; src: url('/fonts/lora-latin-400-italic.woff2') format('woff2'); font-weight: 100 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Lora'; src: url('/fonts/lora-latin-700-italic.woff2') format('woff2'); font-weight: 600 900; font-style: italic; font-display: swap; }
+
+/* polices du photobooth (cadres cinéma) */
+@font-face { font-family: 'Limelight'; src: url('/fonts/limelight.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('/fonts/barlow-condensed-500.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('/fonts/barlow-condensed-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('/fonts/barlow-condensed-700.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }

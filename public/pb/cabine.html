@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photobooth">
+<meta name="theme-color" content="#09080b">
+<link rel="apple-touch-icon" href="/pb/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/pb/icon-180.png">
+<title>Cabine photo</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<style>
+/* polices et couleurs : celles du thème de la soirée (le thème Cinéma garde les polices d'origine du photobooth) */
+:root{--pb-ui:"Barlow Condensed",system-ui,sans-serif;--pb-titre:Limelight,Georgia,serif}
+html:not(.th-cinema){--pb-ui:var(--f-texte);--pb-titre:var(--f-titre)}
+:root{--bg:var(--fond);--velvet:var(--velours-vif);--gold:var(--or);--cream:var(--ivoire);--line:rgba(var(--or-rgb),.3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--cream);font:500 18px/1.4 var(--pb-ui);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#stage{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame{position:relative;aspect-ratio:1920/1320;width:min(100vw,calc(100dvh*1920/1320));touch-action:none;cursor:pointer;background:#0b0a0c}
+#live,#shot{position:absolute;inset:0;width:100%;height:100%;display:block}
+#shot{object-fit:contain;display:none}
+.review #shot{display:block}
+.review #live{visibility:hidden}
+
+/* Zone photo (entre les bandes de pellicule) */
+.area{position:absolute;left:0;right:0;top:5.303%;height:81.818%;pointer-events:none}
+.portrait #frame{aspect-ratio:1320/1920;width:min(100vw,calc(100dvh*1320/1920))}
+.portrait .area{top:2%;height:86%}
+
+#idle{position:absolute;left:0;right:0;bottom:3%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vmin,16px);pointer-events:none}
+.busy #idle,.review #idle{display:none}
+#themes{display:flex;gap:clamp(6px,1vw,12px);pointer-events:auto;padding:8px 18px;border-radius:16px;background:rgba(var(--fond-rgb),.62);max-width:min(96%,1160px);overflow-x:auto;scroll-snap-type:x proximity;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
+#themes::-webkit-scrollbar{display:none}
+.th{flex:none;scroll-snap-align:start;display:grid;gap:4px;justify-items:center;padding:6px;border-radius:12px;border:2px solid transparent;background:none;color:var(--cream);font:600 clamp(15px,2.2vmin,20px)/1.1 var(--pb-ui);cursor:pointer}
+.th canvas{width:clamp(84px,10.5vw,124px);height:auto;aspect-ratio:1920/1320;border-radius:6px;display:block;background:#16121a}
+.portrait .th canvas{aspect-ratio:1320/1920;width:clamp(60px,9.5vw,96px)}
+.th[aria-checked=true]{border-color:var(--gold);background:rgba(var(--or-rgb),.2)}
+#hint{max-width:92%;text-align:center;padding:.55em 1.3em;border-radius:999px;background:rgba(var(--fond-rgb),.72);border:2px solid var(--gold);color:var(--cream);font:600 clamp(20px,3.2vmin,34px)/1.1 var(--pb-ui);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05);border-color:var(--cream)}}
+
+/* Compte à rebours façon amorce de film */
+#leader{position:absolute;inset:0;display:none;place-items:center;
+  background:linear-gradient(rgba(var(--ivoire-rgb),.55),rgba(var(--ivoire-rgb),.55)) center/100% 2px no-repeat,
+             linear-gradient(rgba(var(--ivoire-rgb),.55),rgba(var(--ivoire-rgb),.55)) center/2px 100% no-repeat}
+#leader.on{display:grid}
+#dial{--a:0;width:min(46%,62vmin);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(rgba(var(--ivoire-rgb),.34) calc(var(--a)*1turn),rgba(var(--fond-rgb),.28) 0);
+  box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 18px rgba(var(--fond-rgb),.35),inset 0 0 0 22px rgba(var(--ivoire-rgb),.85)}
+#num{font:700 clamp(90px,26vmin,300px)/1 var(--pb-ui);color:var(--cream);text-shadow:0 4px 24px rgba(0,0,0,.6)}
+
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#flash.go{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+
+/* Boutons après la photo */
+#actions{position:absolute;left:0;right:0;bottom:16%;display:none;justify-content:center;gap:clamp(12px,3vw,32px);padding:0 16px}
+.review #actions{display:flex}
+#actions button{min-height:64px;padding:0 1.4em;border-radius:14px;border:2px solid var(--cream);font:700 clamp(22px,3.2vmin,34px)/1 var(--pb-ui);cursor:pointer}
+#retake{background:rgba(var(--fond-rgb),.75);color:var(--cream)}
+#print{background:var(--cream);color:var(--sur-or)}
+#print[hidden]{display:none}
+#print.done{background:rgba(var(--fond-rgb),.75);color:var(--cream)}
+#notice{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:none;max-width:90%;padding:.5em 1em;border-radius:12px;background:rgba(var(--fond-rgb),.88);border:2px solid #ff7a6b;font-size:clamp(18px,2.6vmin,26px);text-align:center}
+#notice.on{display:block}
+#send{position:relative;overflow:hidden;background:var(--gold);border-color:var(--gold)!important;color:var(--sur-or)}
+#send span{position:relative}
+#send::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);transform-origin:left;transform:scaleX(var(--p,0))}
+
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:none;text-align:center;padding:.6em 1.2em;border-radius:16px;background:rgba(var(--fond-rgb),.82);border:2px solid var(--gold)}
+#toast.on{display:block}
+#toast b{display:block;font:clamp(32px,6vmin,64px)/1.05 var(--pb-titre);color:var(--gold)}
+#toast span{font-size:clamp(18px,2.8vmin,28px)}
+
+/* Coins : réglages et état de l'envoi */
+.corner{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 8px)}
+#gear{left:calc(env(safe-area-inset-left) + 8px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(var(--ivoire-rgb),.35);background:rgba(var(--fond-rgb),.88);color:var(--cream);opacity:.7;cursor:pointer;display:grid;place-items:center}
+#gear svg,#fsBtn svg{width:22px;height:22px}
+#fsBtn{left:calc(env(safe-area-inset-left) + 60px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(var(--ivoire-rgb),.35);background:rgba(var(--fond-rgb),.88);color:var(--cream);opacity:.7;cursor:pointer;display:grid;place-items:center}
+#fsBtn[hidden]{display:none}
+#status{right:calc(env(safe-area-inset-right) + 8px);padding:6px 12px;border-radius:999px;background:rgba(var(--fond-rgb),.88);font-size:16px;display:flex;align-items:center;gap:8px}
+#status i{width:10px;height:10px;border-radius:50%;background:#7bd389}
+#status.off i{background:#ff7a6b}
+#status.wait i{background:var(--gold)}
+
+/* Réglages */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--cream);padding:0;width:min(520px,94vw);max-height:92dvh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog form{padding:22px 24px;display:grid;gap:14px;-webkit-user-select:text;user-select:text}
+dialog h2{margin:0;font:400 30px/1.1 var(--pb-titre);color:var(--gold)}
+.row{display:grid;gap:6px}
+.row label{font-weight:600}
+.row input[type=password],.row input[type=text],.row select{font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid rgba(var(--or-rgb),.4);background:var(--champ);color:var(--cream);min-height:44px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.check input{width:24px;height:24px;accent-color:var(--gold)}
+.lbl{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 12px}
+.grid label{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:500}
+.grid input{width:22px;height:22px;accent-color:var(--gold)}
+.help{margin:0;font-size:15px;color:#c9bfae}
+#cfgMsg{margin:0;min-height:1.3em;color:#ff9a8a}
+.btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btns button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid rgba(var(--or-rgb),.4);background:var(--panel-2);color:var(--cream);font-weight:700;cursor:pointer}
+.btns .main{background:var(--gold);color:var(--sur-or);border-color:var(--gold)}
+
+/* Erreur caméra */
+#camErr{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(var(--fond-rgb),.94);padding:24px;text-align:center}
+#camErr.on{display:grid}
+#camErr div{max-width:560px;display:grid;gap:14px;justify-items:center}
+#camErr h2{margin:0;font:400 34px/1.1 var(--pb-titre);color:var(--gold)}
+#camErr p{margin:0;font-size:20px}
+#camErr button{min-height:56px;padding:0 24px;border-radius:12px;border:0;background:var(--gold);color:var(--sur-or);font-weight:700;font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame" aria-label="Touchez pour prendre une photo" role="button" tabindex="0">
+    <canvas id="live"></canvas>
+    <img id="shot" alt="Votre photo">
+    <div class="area">
+      <div id="leader"><div id="dial"><span id="num">3</span></div></div>
+      <div id="idle">
+        <div id="hint">Choisissez un décor (glissez pour en voir plus), puis touchez l'écran</div>
+        <div id="themes" role="radiogroup" aria-label="Décor de la photo"></div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="toast"><b>C'est dans la boîte !</b><span>Votre photo part sur le grand écran.</span></div>
+    </div>
+    <div id="actions">
+      <button id="retake" type="button">Recommencer</button>
+      <button id="print" type="button" hidden>Imprimer</button>
+      <button id="send" type="button"><span>Envoyer à l'écran</span></button>
+    </div>
+  </div>
+</div>
+
+<button id="gear" class="corner" type="button" aria-label="Réglages">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+<button id="fsBtn" class="corner" type="button" aria-label="Plein écran" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+</button>
+<div id="status" class="corner wait" aria-live="polite"><i></i><span id="statusTxt">Connexion…</span></div>
+<div id="flash"></div>
+
+<div id="camErr" role="alert">
+  <div>
+    <h2>Caméra indisponible</h2>
+    <p id="camErrTxt"></p>
+    <button id="camRetry" type="button">Réessayer</button>
+  </div>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="cfg">
+    <h2>Réglages</h2>
+    <div class="row">
+      <label for="cfgCode">Mot de passe de la soirée</label>
+      <input id="cfgCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <label for="cfgCam">Caméra</label>
+      <select id="cfgCam"><option value="">Caméra avant (par défaut)</option></select>
+      <p class="help">Une webcam USB branchée sur l'iPad apparaît ici si Safari la reconnaît.</p>
+    </div>
+    <div class="row">
+      <label for="cfgRot">Tourner l'image de la caméra</label>
+      <select id="cfgRot"><option value="0">Non (normal)</option><option value="90">Quart de tour à droite</option><option value="-90">Quart de tour à gauche</option><option value="180">Demi-tour</option></select>
+      <p class="help">À laisser sur « Non ». Ne sert que si l'image apparaît couchée ou à l'envers, par exemple avec une webcam externe.</p>
+    </div>
+    <div class="row">
+      <label for="cfgCount">Compte à rebours</label>
+      <select id="cfgCount"><option value="3">3 secondes</option><option value="5">5 secondes</option><option value="10">10 secondes</option></select>
+    </div>
+    <div class="row">
+      <label for="cfgAuto">Envoi automatique à l'écran</label>
+      <select id="cfgAuto"><option value="8">Après 8 secondes</option><option value="15">Après 15 secondes</option><option value="0">Jamais (bouton seulement)</option></select>
+    </div>
+    <div class="row">
+      <label for="cfgPrint">Bouton « Imprimer »</label>
+      <select id="cfgPrint">
+        <option value="off">Désactivé</option>
+        <option value="on">Activé</option>
+      </select>
+      <p class="help">Sur l'iPad, le bouton ouvre le menu Partager avec la photo au format carte postale : touchez « Imprimer », puis la SELPHY (elle reste choisie ensuite), puis « Imprimer ». C'est le même chemin que depuis l'app Photos.</p>
+    </div>
+    <div class="row">
+      <span class="lbl">Décors proposés aux invités</span>
+      <div id="cfgThemes" class="grid"></div>
+    </div>
+    <label class="check"><input id="cfgFs" type="checkbox"> Plein écran automatique au premier toucher</label>
+    <label class="check"><input id="cfgMirror" type="checkbox"> Photo finale en miroir (comme l'aperçu)</label>
+    <label class="check"><input id="cfgSound" type="checkbox"> Bips et bruit d'obturateur</label>
+    <p id="cfgMsg" role="alert"></p>
+    <div class="btns">
+      <button type="button" id="cfgClose">Fermer</button>
+      <button type="submit" class="main" id="cfgSave">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/assets/theme.js"></script>
+<script src="/pb/common.js"></script>
+<script>
+{
+  // ---------- Réglages ----------
+  const DEF = { deviceId: '', count: 3, auto: 8, mirror: false, sound: true, print: 'off', fs: true, theme: '', themeP: '', rot: 0 };
+  let S = { ...DEF };
+  try { S = { ...DEF, ...JSON.parse(PB.read('pb-booth') || '{}') }; } catch (e) {}
+  const saveS = () => PB.store('pb-booth', JSON.stringify(S));
+
+  let code = PB.getCode();
+  let hostPc = false; // l'ordinateur qui fait tourner l'application : pas de mot de passe
+  let cfg = { title: (window.TR_EVENT && window.TR_EVENT.title) || 'Photobooth', date: (window.TR_EVENT && window.TR_EVENT.date) || '', theme: (window.TR_EVENT && window.TR_EVENT.theme) || null };
+  let serverCount = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const frame = $('frame'), live = $('live'), shot = $('shot'), leader = $('leader'), dial = $('dial'), num = $('num');
+  const toast = $('toast'), status = $('status'), statusTxt = $('statusTxt'), sendBtn = $('send');
+  const lctx = live.getContext('2d');
+  const video = document.createElement('video');
+  video.setAttribute('playsinline', ''); video.muted = true; video.autoplay = true;
+
+  // ---------- Ambiances : servent à l'aperçu en direct et à la photo finale ----------
+  // Toutes produisent une image de 1920 × 1320, le format du mur de photos et de l'impression.
+  const FW = 1920, TOP = 70, PH = 1080, BOT = 170, FH = TOP + PH + BOT;
+  const PW = 1320, PH2 = 1920; // format portrait
+  const GOLD = '#e8b84a', CREAM = '#f3ecdc';
+  // Le thème de la soirée choisit la famille de cadres : cinéma (ci-dessous) ou fête (plus bas)
+  const TT = window.TR && TR.theme ? TR.theme : null;
+  let TH = TT ? TT.normalize((window.TR_EVENT || {}).theme) : null;
+  const FETE = !!TH && TH.cabine === 'fete';
+  const DEF_FRAME = FETE ? 'carte' : 'pellicule';
+  // p: true = existe aussi en portrait (iPad à la verticale)
+  const CINE_THEMES = [
+    { id: 'brut', name: 'Sans filtre', p: true },
+    { id: 'pellicule', name: 'Pellicule', p: true },
+    { id: 'clap', name: 'Clap' },
+    { id: 'billet', name: 'Billet' },
+    { id: 'salle', name: 'En salle' },
+    { id: 'drivein', name: 'Drive-in' },
+    { id: 'lumieres', name: 'Lumières' },
+    { id: 'code', name: 'Code vert', p: true },
+    { id: 'tapis', name: 'Tapis rouge', p: true },
+    { id: 'affiche', name: 'Affiche', p: true },
+    { id: 'sepia', name: 'Sépia', p: true },
+    { id: 'muet', name: 'Film muet', p: true },
+    { id: 'generique', name: 'Générique' },
+    { id: 'surprise', name: 'Surprise', p: true },
+  ];
+  const FETE_THEMES = [
+    { id: 'brut', name: 'Sans filtre', p: true },
+    { id: 'carte', name: 'Carte', p: true },
+    { id: 'instantane', name: 'Instantané', p: true },
+    { id: 'bandeau', name: 'Bandeau', p: true },
+    { id: 'pluie', name: 'Pluie de fête', p: true },
+    { id: 'surprise', name: 'Surprise', p: true },
+  ];
+  const THEMES = FETE ? FETE_THEMES : CINE_THEMES;
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  // La photo remplit le rectangle sans être déformée (recadrée au centre)
+  function cover(ctx, src, sw, sh, x, y, w, h, mirror) {
+    if (!(src && sw && sh)) { ctx.fillStyle = '#16121a'; ctx.fillRect(x, y, w, h); return; }
+    const ta = w / h, sa = sw / sh;
+    let sx = 0, sy = 0, cw = sw, ch = sh;
+    if (sa > ta) { cw = sh * ta; sx = (sw - cw) / 2; } else { ch = sw / ta; sy = (sh - ch) / 2; }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    if (mirror) { ctx.translate(2 * x + w, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(src, sx, sy, cw, ch, x, y, w, h);
+    ctx.restore();
+  }
+
+  // Retouches de couleur par modes de fusion : rapides, et identiques sur iPad et ordinateur
+  function blend(ctx, mode, alpha, fill, x, y, w, h) {
+    ctx.save();
+    ctx.globalCompositeOperation = mode; ctx.globalAlpha = alpha; ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+  function contrast(ctx, alpha, x, y, w, h) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha;
+    ctx.drawImage(ctx.canvas, x, y, w, h, x, y, w, h);
+    ctx.restore();
+  }
+  const noise = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d'), d = g.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random() * 255;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    return c;
+  })();
+  function grain(ctx, alpha, x, y, w, h, live) {
+    const ox = live ? Math.random() * 256 : 0, oy = live ? Math.random() * 256 : 0;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = alpha;
+    ctx.translate(x - ox, y - oy);
+    ctx.fillStyle = ctx.createPattern(noise, 'repeat');
+    ctx.fillRect(ox, oy, w, h);
+    ctx.restore();
+  }
+
+  // Texte espacé lettre par lettre, comme sur les affiches
+  function spaced(ctx, text, x, y, sp, align) {
+    const chars = Array.from(text);
+    const ws = chars.map((c) => ctx.measureText(c).width);
+    const total = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    ctx.textAlign = 'left';
+    chars.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws.at(i) + sp; });
+    return total;
+  }
+  // Police réduite si le texte est trop large
+  function fit(ctx, style, size, family, text, maxW) {
+    ctx.font = `${style} ${size}px ${family}`;
+    const w = ctx.measureText(text).width;
+    if (w > maxW) ctx.font = `${style} ${size * maxW / w}px ${family}`;
+  }
+  function sparkle(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+  const prise = (o, sep) => `PRISE ${o.n}${o.date ? sep + o.date : ''}`;
+  const roman = (n) => [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+
+  // 1. Pellicule : bandes perforées, titre doré
+  function holes(ctx, W, k, cy) {
+    const w = 38 * k, h = 26 * k, step = 76 * k, r = 6 * k;
+    ctx.fillStyle = 'rgba(233,226,208,.9)';
+    for (let x = (step - w) / 2; x < W; x += step) { rr(ctx, x, cy - h / 2, w, h, r); ctx.fill(); }
+  }
+  function drawPellicule(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, py = TOP * k, ph = PH * k;
+    ctx.fillStyle = '#0b0a0c'; ctx.fillRect(0, 0, W, H);
+    cover(ctx, src, sw, sh, 0, py, W, ph, o.mirror);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(0, py - 2 * k, W, 2 * k);
+    ctx.fillRect(0, py + ph, W, 3 * k);
+    holes(ctx, W, k, (TOP / 2) * k);
+    holes(ctx, W, k, (FH - 32) * k);
+    const ty = (TOP + PH + 55) * k, right = prise(o, '   ·   ');
+    ctx.font = `600 ${40 * k}px "Barlow Condensed", sans-serif`;
+    const rw = ctx.measureText(right).width;
+    fit(ctx, '', 58 * k, 'Limelight, Georgia, serif', o.title, W - 136 * k - rw);
+    ctx.fillStyle = GOLD; ctx.textAlign = 'left';
+    ctx.fillText(o.title, 48 * k, ty);
+    ctx.font = `600 ${40 * k}px "Barlow Condensed", sans-serif`;
+    ctx.fillStyle = CREAM; ctx.textAlign = 'right';
+    ctx.fillText(right, W - 48 * k, ty);
+  }
+
+  // 2. Tapis rouge : velours, cadre doré art déco, projecteurs, lauriers
+  function laurel(ctx, cx, cy, s, flip) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(flip ? -s : s, s);
+    ctx.strokeStyle = GOLD; ctx.fillStyle = GOLD; ctx.lineWidth = 3;
+    const R = 62;
+    ctx.beginPath(); ctx.arc(0, 0, R, Math.PI * 0.6, Math.PI * 1.45); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const t = (0.66 + i * 0.1) * Math.PI, x = R * Math.cos(t), y = R * Math.sin(t);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(t + Math.PI / 2 + side * 0.65);
+        ctx.beginPath(); ctx.ellipse(0, -11, 5, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  function decoCorner(ctx, x, y, sx, sy, k) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(sx, sy);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5 * k;
+    for (const r of [14, 24, 34]) { ctx.beginPath(); ctx.arc(0, 0, r * k, 0, Math.PI / 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  function tapisScene(ctx, W, H, k, src, sw, sh, o, lay) {
+    const bg = ctx.createRadialGradient(W / 2, H * 0.45, 50 * k, W / 2, H * 0.45, W * 0.75);
+    bg.addColorStop(0, '#6a1424'); bg.addColorStop(1, '#1c0509');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const x = lay.x * k, y = lay.y * k, w = lay.w * k, h = lay.h * k;
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    blend(ctx, 'soft-light', 0.35, '#ff9a3c', x, y, w, h);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.globalCompositeOperation = 'screen';
+    for (const [x0, x1] of [[x - 40 * k, x + w * 0.42], [x + w + 40 * k, x + w * 0.58]]) {
+      const g = ctx.createLinearGradient(x0, y, x1, y + h);
+      g.addColorStop(0, 'rgba(255,236,190,.42)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x0, y - 10 * k); ctx.lineTo(x1 - 240 * k, y + h); ctx.lineTo(x1 + 240 * k, y + h); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 6 * k; ctx.strokeRect(x - 12 * k, y - 12 * k, w + 24 * k, h + 24 * k);
+    ctx.lineWidth = 2 * k; ctx.strokeRect(x - 26 * k, y - 26 * k, w + 52 * k, h + 52 * k);
+    const L = x - 26 * k, T = y - 26 * k, R = x + w + 26 * k, B = y + h + 26 * k;
+    decoCorner(ctx, L, T, -1, -1, k); decoCorner(ctx, R, T, 1, -1, k);
+    decoCorner(ctx, L, B, -1, 1, k); decoCorner(ctx, R, B, 1, 1, k);
+    ctx.fillStyle = '#ffe7a6';
+    for (const [sx, sy, r] of lay.stars) {
+      sparkle(ctx, sx * k, sy * k, r * k);
+    }
+    fit(ctx, '', 76 * k, 'Limelight, Georgia, serif', o.title, lay.tmax * k);
+    ctx.textAlign = 'center'; ctx.fillStyle = GOLD;
+    ctx.fillText(o.title, W / 2, lay.ty * k);
+    const tw = Math.min(ctx.measureText(o.title).width, lay.tmax * k);
+    laurel(ctx, W / 2 - tw / 2 - 80 * k, (lay.ty + 10) * k, 0.9 * k, false);
+    laurel(ctx, W / 2 + tw / 2 + 80 * k, (lay.ty + 10) * k, 0.9 * k, true);
+    ctx.font = `600 ${32 * k}px "Barlow Condensed", sans-serif`;
+    ctx.fillStyle = CREAM;
+    spaced(ctx, `TAPIS ROUGE   ·   ${prise(o, '   ·   ')}`, W / 2, lay.sy * k, 4 * k, 'center');
+  }
+  const TAPIS_L = { x: 96, y: 72, w: 1728, h: 972, ty: 1158, sy: 1254, tmax: 1240,
+    stars: [[44, 300, 10], [30, 620, 7], [52, 900, 12], [1876, 250, 9], [1890, 560, 13], [1868, 880, 8], [210, 1290, 9], [1710, 1290, 11]] };
+  const TAPIS_P = { x: 80, y: 70, w: 1160, h: 1480, ty: 1690, sy: 1812, tmax: 880,
+    stars: [[40, 300, 10], [30, 700, 7], [48, 1100, 12], [1282, 250, 9], [1292, 650, 13], [1276, 1050, 8], [170, 1884, 9], [1150, 1884, 11]] };
+  const drawTapis = (ctx, W, k, src, sw, sh, o) => tapisScene(ctx, W, FH * k, k, src, sw, sh, o, TAPIS_L);
+  const drawTapisP = (ctx, W, k, src, sw, sh, o) => tapisScene(ctx, W, PH2 * k, k, src, sw, sh, o, TAPIS_P);
+
+  // 3. Film muet : noir et blanc, grain, rayures, carton de titre
+  function muetScene(ctx, W, H, k, src, sw, sh, o, lay) {
+    ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, W, H);
+    const x = lay.x * k, y = lay.y * k, w = lay.w * k, h = lay.h * k;
+    ctx.save();
+    rr(ctx, x, y, w, h, 46 * k); ctx.clip();
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    blend(ctx, 'saturation', 1, '#808080', x, y, w, h);
+    contrast(ctx, 0.75, x, y, w, h);
+    blend(ctx, 'soft-light', 0.22, '#c9ab7c', x, y, w, h);
+    const v = ctx.createRadialGradient(x + w / 2, y + h / 2, h * 0.35, x + w / 2, y + h / 2, w * 0.62);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.78)');
+    ctx.fillStyle = v; ctx.fillRect(x, y, w, h);
+    grain(ctx, 0.22, x, y, w, h, o.live);
+    ctx.strokeStyle = 'rgba(240,235,225,.32)'; ctx.lineWidth = 1.5 * k;
+    for (const s of (o.live ? [Math.random(), Math.random()] : [0.18, 0.71])) {
+      ctx.beginPath(); ctx.moveTo(x + s * w, y); ctx.lineTo(x + s * w + 6 * k, y + h); ctx.stroke();
+    }
+    if (o.live && Math.random() < 0.5) blend(ctx, 'soft-light', Math.random() * 0.14, '#ffffff', x, y, w, h);
+    ctx.restore();
+    const bx = lay.bx * k, by = lay.by * k, bw = lay.bw * k, bh = lay.bh * k;
+    ctx.fillStyle = '#000'; ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = CREAM;
+    ctx.lineWidth = 3 * k; ctx.strokeRect(bx + 12 * k, by + 12 * k, bw - 24 * k, bh - 24 * k);
+    ctx.lineWidth = 1.2 * k; ctx.strokeRect(bx + 22 * k, by + 22 * k, bw - 44 * k, bh - 44 * k);
+    ctx.fillStyle = CREAM;
+    for (const [dx, dy] of [[bx + 22 * k, by + 22 * k], [bx + bw - 22 * k, by + 22 * k], [bx + 22 * k, by + bh - 22 * k], [bx + bw - 22 * k, by + bh - 22 * k]]) {
+      ctx.beginPath(); ctx.moveTo(dx, dy - 9 * k); ctx.lineTo(dx + 9 * k, dy); ctx.lineTo(dx, dy + 9 * k); ctx.lineTo(dx - 9 * k, dy); ctx.closePath(); ctx.fill();
+    }
+    fit(ctx, '', 64 * k, 'Limelight, Georgia, serif', o.title, bw - 160 * k);
+    ctx.textAlign = 'center';
+    ctx.fillText(o.title, W / 2, by + 100 * k);
+    ctx.font = `italic ${34 * k}px Georgia, "Times New Roman", serif`;
+    ctx.fillStyle = 'rgba(243,236,220,.85)';
+    ctx.fillText(`— Prise ${o.n}${o.date ? ' · ' + o.date : ''} —`, W / 2, by + 176 * k);
+  }
+  const MUET_L = { x: 120, y: 56, w: 1680, h: 945, bx: 330, by: 1036, bw: 1260, bh: 244 };
+  const MUET_P = { x: 80, y: 60, w: 1160, h: 1500, bx: 110, by: 1620, bw: 1100, bh: 250 };
+  const drawMuet = (ctx, W, k, src, sw, sh, o) => muetScene(ctx, W, FH * k, k, src, sw, sh, o, MUET_L);
+  const drawMuetP = (ctx, W, k, src, sw, sh, o) => muetScene(ctx, W, PH2 * k, k, src, sw, sh, o, MUET_P);
+
+  // 4. Affiche de film : photo pleine page, étalonnage « cinéma », titre et générique
+  function drawAffiche(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k;
+    cover(ctx, src, sw, sh, 0, 0, W, H, o.mirror);
+    contrast(ctx, 0.45, 0, 0, W, H);
+    const tone = ctx.createLinearGradient(0, 0, 0, H);
+    tone.addColorStop(0, '#1f6f86'); tone.addColorStop(1, '#ff8a3d');
+    blend(ctx, 'soft-light', 0.35, tone, 0, 0, W, H);
+    const top = ctx.createLinearGradient(0, 0, 0, 230 * k);
+    top.addColorStop(0, 'rgba(0,0,0,.6)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, 230 * k);
+    const bot = ctx.createLinearGradient(0, 700 * k, 0, H);
+    bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, 'rgba(0,0,0,.9)');
+    ctx.fillStyle = bot; ctx.fillRect(0, 700 * k, W, H - 700 * k);
+    ctx.fillStyle = CREAM;
+    ctx.font = `600 ${30 * k}px "Barlow Condensed", sans-serif`;
+    spaced(ctx, 'EN AVANT-PREMIÈRE', W / 2, 62 * k, 9 * k, 'center');
+    ctx.font = `italic ${42 * k}px Georgia, "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText("Ce soir, tous les invités sont à l'affiche.", W / 2, 905 * k);
+    const big = o.title.toLocaleUpperCase('fr-CH');
+    fit(ctx, '700', 168 * k, '"Barlow Condensed", sans-serif', big, W - 160 * k);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24 * k;
+    ctx.textAlign = 'center'; ctx.fillText(big, W / 2, 1040 * k);
+    ctx.restore();
+    ctx.font = `500 ${26 * k}px "Barlow Condensed", sans-serif`;
+    ctx.fillStyle = 'rgba(243,236,220,.8)';
+    spaced(ctx, `UNE PRODUCTION DE LA SOIRÉE   ·   DISTRIBUTION : TOUS LES INVITÉS   ·   PRISE ${o.n}`, W / 2, 1152 * k, 3 * k, 'center');
+    ctx.font = `700 ${46 * k}px "Barlow Condensed", sans-serif`;
+    ctx.fillStyle = GOLD;
+    spaced(ctx, o.date ? `AU CINÉMA LE ${o.date}` : 'AU CINÉMA CE SOIR', W / 2, 1236 * k, 6 * k, 'center');
+  }
+
+  // ---------- Décors supplémentaires ----------
+  function seeded(seed) {
+    let s = seed >>> 0;
+    return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function fitSpaced(ctx, style, size, family, text, sp, maxW) {
+    ctx.font = `${style} ${size}px ${family}`;
+    const w = ctx.measureText(text).width + sp * (Array.from(text).length - 1);
+    if (w > maxW) ctx.font = `${style} ${size * maxW / w}px ${family}`;
+  }
+  function neon(ctx, text, x, y, color, core, blur) {
+    ctx.save();
+    ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.fillStyle = color;
+    ctx.fillText(text, x, y); ctx.fillText(text, x, y);
+    ctx.shadowBlur = 0; ctx.globalAlpha = 0.6; ctx.fillStyle = core;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+  function bulb(ctx, x, y, r, on) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    if (on) {
+      g.addColorStop(0, '#fffbe8'); g.addColorStop(0.34, '#ffd56b');
+      g.addColorStop(0.4, 'rgba(255,190,80,.5)'); g.addColorStop(1, 'rgba(255,190,80,0)');
+    } else {
+      g.addColorStop(0, '#9a8a66'); g.addColorStop(0.36, '#5a4c36');
+      g.addColorStop(0.4, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+  }
+  function brackets(ctx, W, H, m, L) {
+    for (const [cx, cy, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) {
+      ctx.beginPath(); ctx.moveTo(cx + dx * L, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * L); ctx.stroke();
+    }
+  }
+  const BAR = '"Barlow Condensed", sans-serif', LIME = 'Limelight, Georgia, serif', MONO = '"Courier New", Courier, monospace';
+
+  // Billet de cinéma : ticket vintage avec talon détachable
+  function drawBillet(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, PAPER = '#f1e0bf', RED = '#b3261e', INK = '#3a2a1c', BG = '#151018';
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    const tx = 60 * k, ty = 70 * k, tw = 1800 * k, th = 1180 * k, px = 1460 * k;
+    ctx.fillStyle = PAPER; rr(ctx, tx, ty, tw, th, 28 * k); ctx.fill();
+    grain(ctx, 0.12, tx, ty, tw, th, false);
+    ctx.fillStyle = BG;
+    for (const [cx, cy, r] of [[tx, ty + th / 2, 46], [tx + tw, ty + th / 2, 46], [px, ty, 26], [px, ty + th, 26]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(58,42,28,.5)';
+    for (let y = ty + 50 * k; y < ty + th - 40 * k; y += 26 * k) { ctx.beginPath(); ctx.arc(px, y, 5 * k, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = RED; ctx.fillRect(tx + 30 * k, ty + 30 * k, px - tx - 60 * k, 140 * k);
+    ctx.fillStyle = PAPER; ctx.textAlign = 'left';
+    ctx.font = `${78 * k}px ${LIME}`;
+    ctx.fillText('CINÉ-CLUB', tx + 70 * k, ty + 102 * k);
+    ctx.font = `700 ${38 * k}px ${BAR}`;
+    spaced(ctx, 'SÉANCE UNIQUE', px - 70 * k, ty + 102 * k, 5 * k, 'right');
+    const x = tx + 50 * k, y = ty + 200 * k, w = 1300 * k, h = 731 * k;
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    blend(ctx, 'soft-light', 0.18, '#ffb35a', x, y, w, h);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3 * k; ctx.strokeRect(x, y, w, h);
+    fit(ctx, '', 58 * k, LIME, o.title, w);
+    ctx.fillStyle = '#8e1b16'; ctx.textAlign = 'left';
+    ctx.fillText(o.title, x, ty + 1000 * k);
+    ctx.font = `600 ${32 * k}px ${BAR}`; ctx.fillStyle = INK;
+    spaced(ctx, "VALABLE POUR TOUS LES INVITÉS   ·   POP-CORN NON COMPRIS", x, ty + 1068 * k, 3 * k, 'left');
+    spaced(ctx, prise(o, '   ·   '), x, ty + 1118 * k, 3 * k, 'left');
+    ctx.save();
+    ctx.translate((px + tx + tw) / 2, ty + th / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = INK; ctx.font = `600 ${34 * k}px ${BAR}`;
+    spaced(ctx, 'ADMIT ONE', 0, -135 * k, 12 * k, 'center');
+    ctx.fillStyle = RED; ctx.font = `${120 * k}px ${LIME}`; ctx.textAlign = 'center';
+    ctx.fillText('ENTRÉE', 0, -35 * k);
+    ctx.fillStyle = INK; ctx.font = `700 ${40 * k}px ${BAR}`;
+    spaced(ctx, `RANG E  ·  PLACE ${o.n}`, 0, 68 * k, 4 * k, 'center');
+    ctx.font = `${30 * k}px ${MONO}`; ctx.textAlign = 'center';
+    ctx.fillText(`N° ${String(o.n).padStart(6, '0')}`, 0, 116 * k);
+    ctx.restore();
+  }
+
+  // Clap de tournage : viseur de caméra et clap à la craie
+  function drawClap(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, CHALK = '#f4f1ea';
+    cover(ctx, src, sw, sh, 0, 0, W, H, o.mirror);
+    contrast(ctx, 0.25, 0, 0, W, H);
+    const m = 50 * k;
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5 * k;
+    brackets(ctx, W, H, m, 90 * k);
+    if (!o.live || Math.floor(performance.now() / 600) % 2) {
+      ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(m + 50 * k, m + 52 * k, 14 * k, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.font = `700 ${44 * k}px ${BAR}`;
+    ctx.fillText('REC', m + 80 * k, m + 52 * k);
+    ctx.font = `600 ${38 * k}px ${BAR}`; ctx.textAlign = 'right';
+    ctx.fillText(`TC 18:12:26:${String(o.n % 100).padStart(2, '0')}`, W - m - 30 * k, m + 52 * k);
+    ctx.save();
+    ctx.translate(1585 * k, 1100 * k); ctx.rotate(-0.05);
+    const bw = 560 * k, bh = 330 * k, x0 = -bw / 2, y0 = -bh / 2 + 40 * k;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 30 * k; ctx.shadowOffsetY = 10 * k;
+    ctx.fillStyle = '#1c1c1f'; ctx.fillRect(x0, y0, bw, bh);
+    ctx.restore();
+    const stick = (sx, sy, ang) => {
+      ctx.save();
+      ctx.translate(sx, sy); ctx.rotate(ang);
+      ctx.fillStyle = CHALK; ctx.fillRect(0, -50 * k, bw, 50 * k);
+      ctx.beginPath(); ctx.rect(0, -50 * k, bw, 50 * k); ctx.clip();
+      ctx.fillStyle = '#111';
+      for (let i = -1; i < 9; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 70 * k, 0); ctx.lineTo(i * 70 * k + 35 * k, 0);
+        ctx.lineTo(i * 70 * k + 70 * k, -50 * k); ctx.lineTo(i * 70 * k + 35 * k, -50 * k);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    };
+    stick(x0, y0, 0);
+    stick(x0, y0 - 54 * k, -0.22);
+    ctx.strokeStyle = 'rgba(244,241,234,.8)'; ctx.lineWidth = 2.5 * k;
+    const r1 = y0 + 90 * k, r2 = y0 + 230 * k;
+    ctx.beginPath();
+    ctx.moveTo(x0, r1); ctx.lineTo(x0 + bw, r1); ctx.moveTo(x0, r2); ctx.lineTo(x0 + bw, r2);
+    ctx.moveTo(x0 + bw / 3, r1); ctx.lineTo(x0 + bw / 3, r2); ctx.moveTo(x0 + 2 * bw / 3, r1); ctx.lineTo(x0 + 2 * bw / 3, r2);
+    ctx.stroke();
+    ctx.fillStyle = CHALK; ctx.textAlign = 'left';
+    ctx.font = `600 ${22 * k}px ${BAR}`;
+    ctx.fillText('PROD.', x0 + 18 * k, y0 + 45 * k);
+    fit(ctx, '600', 40 * k, BAR, o.title, bw - 110 * k);
+    ctx.fillText(o.title, x0 + 86 * k, y0 + 47 * k);
+    ctx.textAlign = 'center';
+    [['SCÈNE', '18'], ['PRISE', String(o.n)], ['BOBINE', '1']].forEach(([l, v], i) => {
+      const cx = x0 + bw / 6 + i * bw / 3;
+      ctx.font = `600 ${22 * k}px ${BAR}`; ctx.fillText(l, cx, r1 + 26 * k);
+      ctx.font = `700 ${70 * k}px ${BAR}`; ctx.fillText(v, cx, r1 + 92 * k);
+    });
+    ctx.font = `600 ${26 * k}px ${BAR}`; ctx.textAlign = 'left';
+    ctx.fillText("RÉAL. LES INVITÉS", x0 + 18 * k, r2 + 50 * k);
+    ctx.textAlign = 'right';
+    ctx.fillText(o.date ? `DATE ${o.date}` : '', x0 + bw - 18 * k, r2 + 50 * k);
+    ctx.restore();
+  }
+
+  // En salle : la photo sur le grand écran d'une vraie salle, vue depuis les derniers rangs
+  function seat(ctx, cx, top, w, h) {
+    const gap = w * 0.06, x0 = cx - w / 2 + gap, x1 = cx + w / 2 - gap, r = (x1 - x0) * 0.3, bottom = top + h * 1.7;
+    const back = () => {
+      ctx.beginPath();
+      ctx.moveTo(x0, bottom); ctx.lineTo(x0, top + r); ctx.quadraticCurveTo(x0, top, x0 + r, top);
+      ctx.lineTo(x1 - r, top); ctx.quadraticCurveTo(x1, top, x1, top + r); ctx.lineTo(x1, bottom); ctx.closePath();
+    };
+    const g = ctx.createLinearGradient(0, top, 0, top + h);
+    g.addColorStop(0, '#b52a40'); g.addColorStop(0.45, '#7f1628'); g.addColorStop(1, '#3a0711');
+    ctx.fillStyle = g; back(); ctx.fill();
+    const side = ctx.createLinearGradient(x0, 0, x1, 0);
+    side.addColorStop(0, 'rgba(0,0,0,.4)'); side.addColorStop(0.22, 'rgba(0,0,0,0)');
+    side.addColorStop(0.78, 'rgba(0,0,0,0)'); side.addColorStop(1, 'rgba(0,0,0,.4)');
+    ctx.fillStyle = side; back(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = Math.max(1, w * 0.012);
+    ctx.beginPath(); ctx.moveTo(x0 + w * 0.08, top + h * 0.36); ctx.lineTo(x1 - w * 0.08, top + h * 0.36); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,205,.4)'; ctx.lineWidth = Math.max(1, w * 0.018);
+    ctx.beginPath();
+    ctx.moveTo(x0, top + r); ctx.quadraticCurveTo(x0, top, x0 + r, top); ctx.lineTo(x1 - r, top); ctx.quadraticCurveTo(x1, top, x1, top + r);
+    ctx.stroke();
+    ctx.fillStyle = '#12070a';
+    rr(ctx, cx + w / 2 - w * 0.06, top + h * 0.6, w * 0.12, h * 1.2, w * 0.04); ctx.fill();
+    ctx.fillStyle = 'rgba(255,200,190,.18)';
+    ctx.fillRect(cx + w / 2 - w * 0.06, top + h * 0.6, w * 0.12, Math.max(1, h * 0.04));
+  }
+  function drape(ctx, x, y, w, h, litRight) {
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    const n = Math.max(3, Math.round(w / (h * 0.06)));
+    for (let i = 0; i <= n; i++) g.addColorStop(i / n, i % 2 ? '#9a1a30' : '#4c0914');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const l = ctx.createLinearGradient(x, 0, x + w, 0);
+    l.addColorStop(litRight ? 0 : 1, 'rgba(0,0,0,.55)'); l.addColorStop(litRight ? 1 : 0, 'rgba(255,170,170,.12)');
+    ctx.fillStyle = l; ctx.fillRect(x, y, w, h);
+  }
+  function drawSalle(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, P = (v) => v * k;
+    const L = P(240), R = W - P(240), T = P(95), B = P(985);
+    ctx.fillStyle = '#0a0607'; ctx.fillRect(0, 0, W, H);
+    const ceil = ctx.createLinearGradient(0, 0, 0, T);
+    ceil.addColorStop(0, '#060406'); ceil.addColorStop(1, '#160a0f');
+    ctx.fillStyle = ceil;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(R, T); ctx.lineTo(L, T); ctx.closePath(); ctx.fill();
+    // murs latéraux : lambris, panneaux, appliques
+    const wall = (flip) => {
+      ctx.save();
+      if (flip) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+      const g = ctx.createLinearGradient(0, 0, L, 0);
+      g.addColorStop(0, '#3a0e18'); g.addColorStop(1, '#170a0e');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, T); ctx.lineTo(L, B); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      const rail = (f) => [0 + (L - 0) * f, (H * 0.6) + ((T + (B - T) * 0.6) - H * 0.6) * f];
+      const [, ry0] = rail(0), [, ry1] = rail(1);
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath(); ctx.moveTo(0, ry0); ctx.lineTo(L, ry1); ctx.lineTo(L, B); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(232,184,74,.55)'; ctx.lineWidth = P(3);
+      ctx.beginPath(); ctx.moveTo(0, ry0); ctx.lineTo(L, ry1); ctx.stroke();
+      for (const f of [0.16, 0.33, 0.48, 0.61, 0.72, 0.81, 0.89]) {
+        const x = L * f, yt = T * f, yb = ry0 + (ry1 - ry0) * f;
+        ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = P(4) * (1 - f * 0.6);
+        ctx.beginPath(); ctx.moveTo(x, yt + P(10)); ctx.lineTo(x, yb - P(6)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,150,150,.07)'; ctx.lineWidth = P(2) * (1 - f * 0.6);
+        ctx.beginPath(); ctx.moveTo(x + P(4) * (1 - f), yt + P(10)); ctx.lineTo(x + P(4) * (1 - f), yb - P(6)); ctx.stroke();
+      }
+      for (const f of [0.22, 0.52, 0.76]) {
+        const x = L * f, yt = T * f, yb = H - (H - B) * f, y = yt + (yb - yt) * 0.36, s = 1 - f * 0.65;
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, P(120) * s);
+        glow.addColorStop(0, 'rgba(255,196,128,.55)'); glow.addColorStop(1, 'rgba(255,196,128,0)');
+        ctx.fillStyle = glow; ctx.fillRect(x - P(120) * s, y - P(120) * s, P(240) * s, P(240) * s);
+        ctx.fillStyle = '#e8b84a';
+        ctx.beginPath(); ctx.moveTo(x - P(16) * s, y - P(14) * s); ctx.lineTo(x + P(16) * s, y - P(14) * s);
+        ctx.lineTo(x + P(8) * s, y + P(14) * s); ctx.lineTo(x - P(8) * s, y + P(14) * s); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    };
+    wall(false); wall(true);
+    // panneau de sortie, sur le mur de gauche
+    ctx.save();
+    ctx.shadowColor = '#37ff8b'; ctx.shadowBlur = P(18);
+    ctx.fillStyle = '#0f7a3c'; rr(ctx, P(86), P(232), P(86), P(34), P(4)); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#d9ffe8'; ctx.font = `700 ${P(22)}px ${BAR}`; ctx.textAlign = 'center';
+    ctx.fillText('SORTIE', P(129), P(250));
+    // mur du fond, écran et lueur
+    ctx.fillStyle = '#140a0d'; ctx.fillRect(L, T, R - L, B - T);
+    const x = P(330), y = P(165), w = P(1260), h = P(709);
+    ctx.save();
+    ctx.shadowColor = 'rgba(205,218,255,.6)'; ctx.shadowBlur = P(120);
+    ctx.fillStyle = '#cfd6e6'; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    // rideaux ouverts de part et d'autre de l'écran, lambrequin et titre
+    drape(ctx, L, T, x - L + P(16), B - T, true);
+    drape(ctx, x + w - P(16), T, R - (x + w) + P(16), B - T, false);
+    drape(ctx, L, T, R - L, P(58), true);
+    ctx.fillStyle = '#4c0914';
+    for (let cx = L + P(30); cx < R; cx += P(60)) { ctx.beginPath(); ctx.arc(cx, T + P(58), P(30), 0, Math.PI); ctx.fill(); }
+    ctx.strokeStyle = GOLD; ctx.lineWidth = P(3);
+    ctx.beginPath(); ctx.moveTo(L, T + P(56)); ctx.lineTo(R, T + P(56)); ctx.stroke();
+    fit(ctx, '', P(36), LIME, o.title, P(900));
+    ctx.fillStyle = GOLD; ctx.textAlign = 'center';
+    ctx.fillText(o.title, W / 2, T + P(30));
+    // scène sous l'écran
+    const stage = ctx.createLinearGradient(0, y + h, 0, B);
+    stage.addColorStop(0, '#3a1a1c'); stage.addColorStop(1, '#100608');
+    ctx.fillStyle = stage; ctx.fillRect(x - P(16), y + h + P(6), w + P(32), B - y - h - P(6));
+    ctx.fillStyle = 'rgba(210,220,255,.12)'; ctx.fillRect(x - P(16), y + h + P(6), w + P(32), P(10));
+    ctx.strokeStyle = GOLD; ctx.lineWidth = P(3);
+    ctx.beginPath(); ctx.moveTo(L, P(940)); ctx.lineTo(R, P(940)); ctx.stroke();
+    // sol et rangées de fauteuils en perspective
+    ctx.fillStyle = '#0c0607';
+    ctx.beginPath(); ctx.moveTo(L, B); ctx.lineTo(R, B); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    const rows = [[1000, 64, 42], [1038, 82, 54], [1090, 106, 70], [1160, 138, 92], [1250, 182, 122]];
+    rows.forEach(([ty, sw0, sh0], r) => {
+      const top = P(ty), sw2 = P(sw0), sh2 = P(sh0);
+      const xw = L * (H - top) / (H - B), aisle = sw2 * 0.7;
+      const n = Math.floor((W - 2 * (xw + aisle)) / sw2), start = W / 2 - n * sw2 / 2;
+      for (let i = 0; i < n; i++) {
+        const cx = start + (i + 0.5) * sw2, u = (cx - W / 2) / (W / 2);
+        seat(ctx, cx, top + P(12) * (r + 1) * u * u, sw2, sh2);
+      }
+      const shade = ctx.createLinearGradient(0, top + sh2 * 0.8, 0, top + sh2 * 1.6);
+      shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.8)');
+      ctx.fillStyle = shade; ctx.fillRect(0, top + sh2 * 0.8, W, sh2 * 0.8);
+      for (const ax of [xw + aisle * 0.5, W - xw - aisle * 0.5]) {
+        const ly = top + sh2 * 1.05, lw = sw2 * 0.34, lh = Math.max(2, sw2 * 0.05);
+        const lg = ctx.createRadialGradient(ax, ly, 0, ax, ly, lw);
+        lg.addColorStop(0, 'rgba(255,186,100,.45)'); lg.addColorStop(1, 'rgba(255,186,100,0)');
+        ctx.fillStyle = lg; ctx.fillRect(ax - lw, ly - lw, lw * 2, lw * 2);
+        ctx.fillStyle = '#ffc77a'; ctx.fillRect(ax - lw * 0.5, ly - lh / 2, lw, lh);
+      }
+    });
+  }
+
+  // Drive-in : nuit étoilée, enseigne au néon, voitures devant l'écran
+  function car(ctx, cx, by, s) {
+    ctx.save();
+    ctx.translate(cx, by); ctx.scale(s, s);
+    ctx.fillStyle = '#05040a';
+    rr(ctx, -260, -130, 520, 130, 30); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-170, -128); ctx.lineTo(-120, -225); ctx.lineTo(120, -225); ctx.lineTo(170, -128); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-260, -110); ctx.lineTo(-245, -178); ctx.lineTo(-200, -128); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(260, -110); ctx.lineTo(245, -178); ctx.lineTo(200, -128); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2b2245';
+    ctx.beginPath(); ctx.moveTo(-140, -135); ctx.lineTo(-105, -210); ctx.lineTo(105, -210); ctx.lineTo(140, -135); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#05040a';
+    ctx.beginPath(); ctx.arc(-45, -160, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(48, -156, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = '#ff2b2b'; ctx.shadowBlur = 25; ctx.fillStyle = '#ff3b3b';
+    ctx.fillRect(-250, -100, 34, 22); ctx.fillRect(216, -100, 34, 22);
+    ctx.restore();
+  }
+  function drawDrivein(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, hz = 1060 * k;
+    const sky = ctx.createLinearGradient(0, 0, 0, hz);
+    sky.addColorStop(0, '#0a0f2e'); sky.addColorStop(0.6, '#33195a'); sky.addColorStop(1, '#b4476a');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz);
+    const rnd = seeded(42);
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 90; i++) {
+      const sx = rnd() * W, sy = rnd() * hz * 0.75, r = (0.8 + rnd() * 2.2) * k;
+      ctx.globalAlpha = 0.4 + rnd() * 0.6; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(1760 * k, 120 * k, 46 * k, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0d1131'; ctx.beginPath(); ctx.arc(1782 * k, 106 * k, 42 * k, 0, Math.PI * 2); ctx.fill();
+    const gr = ctx.createLinearGradient(0, hz, 0, H);
+    gr.addColorStop(0, '#1a1024'); gr.addColorStop(1, '#07060b');
+    ctx.fillStyle = gr; ctx.fillRect(0, hz, W, H - hz);
+    ctx.fillStyle = '#15121c';
+    ctx.fillRect(520 * k, 850 * k, 26 * k, hz - 830 * k); ctx.fillRect(1374 * k, 850 * k, 26 * k, hz - 830 * k);
+    const x = 330 * k, y = 110 * k, w = 1260 * k, h = 709 * k;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,240,220,.35)'; ctx.shadowBlur = 60 * k;
+    ctx.fillStyle = '#e9e4d6'; ctx.fillRect(x - 18 * k, y - 18 * k, w + 36 * k, h + 36 * k);
+    ctx.restore();
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    ctx.save();
+    ctx.strokeStyle = '#3ff0ff'; ctx.lineWidth = 5 * k; ctx.shadowColor = '#3ff0ff'; ctx.shadowBlur = 24 * k;
+    rr(ctx, 70 * k, 220 * k, 190 * k, 560 * k, 30 * k); ctx.stroke();
+    ctx.restore();
+    ctx.font = `${88 * k}px ${LIME}`; ctx.textAlign = 'center';
+    ['E', 'C', 'C', 'G'].forEach((ch, i) => neon(ctx, ch, 165 * k, (300 + i * 125) * k, '#ff4fa3', '#ffe3f1', 28 * k));
+    ctx.save();
+    ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 24 * k; ctx.fillStyle = '#ffd23f';
+    sparkle(ctx, 165 * k, 170 * k, 34 * k);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 6 * k; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1640 * k, 420 * k); ctx.lineTo(1710 * k, 350 * k); ctx.lineTo(1710 * k, 390 * k); ctx.lineTo(1860 * k, 390 * k);
+    ctx.lineTo(1860 * k, 450 * k); ctx.lineTo(1710 * k, 450 * k); ctx.lineTo(1710 * k, 490 * k); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    ctx.font = `700 ${44 * k}px ${BAR}`;
+    neon(ctx, 'CE SOIR', 1765 * k, 545 * k, '#3ff0ff', '#e6fdff', 20 * k);
+    fit(ctx, '', 60 * k, LIME, o.title, 900 * k);
+    neon(ctx, o.title, W / 2, 905 * k, '#ff4fa3', '#ffe3f1', 26 * k);
+    ctx.font = `600 ${32 * k}px ${BAR}`; ctx.fillStyle = '#ffe9c9';
+    spaced(ctx, prise(o, '   ·   '), W / 2, 975 * k, 4 * k, 'center');
+    car(ctx, 330 * k, 1310 * k, k);
+    car(ctx, 960 * k, 1330 * k, 1.1 * k);
+    car(ctx, 1600 * k, 1310 * k, k);
+  }
+
+  // Lumières : enseigne à lettres et ampoules qui clignotent
+  function drawLumieres(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k, tick = o.live ? Math.floor(performance.now() / 260) : 0;
+    const on = (i) => !o.live || (i + tick) % 3 !== 0;
+    ctx.fillStyle = '#0e1a2b'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(232,184,74,.08)';
+    for (let gx = 0; gx < W; gx += 64 * k) ctx.fillRect(gx, 0, 6 * k, H);
+    const bx = 170 * k, by = 40 * k, bw = 1580 * k, bh = 230 * k;
+    ctx.fillStyle = '#7a1324'; rr(ctx, bx, by, bw, bh, 18 * k); ctx.fill();
+    ctx.fillStyle = '#f5f1e6'; ctx.fillRect(bx + 46 * k, by + 40 * k, bw - 92 * k, bh - 80 * k);
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2 * k;
+    for (let gy = by + 52 * k; gy < by + bh - 40 * k; gy += 24 * k) { ctx.beginPath(); ctx.moveTo(bx + 46 * k, gy); ctx.lineTo(bx + bw - 46 * k, gy); ctx.stroke(); }
+    let i = 0;
+    for (let bxx = bx + 22 * k; bxx <= bx + bw - 20 * k; bxx += 48 * k) { bulb(ctx, bxx, by + 20 * k, 7 * k, on(i++)); bulb(ctx, bxx, by + bh - 20 * k, 7 * k, on(i++)); }
+    for (let byy = by + 68 * k; byy <= by + bh - 60 * k; byy += 48 * k) { bulb(ctx, bx + 22 * k, byy, 7 * k, on(i++)); bulb(ctx, bx + bw - 22 * k, byy, 7 * k, on(i++)); }
+    ctx.fillStyle = '#141414';
+    ctx.font = `700 ${64 * k}px ${BAR}`;
+    spaced(ctx, 'CE SOIR', W / 2, by + 80 * k, 14 * k, 'center');
+    fitSpaced(ctx, '700', 64 * k, BAR, o.title.toLocaleUpperCase('fr-CH'), 10 * k, bw - 160 * k);
+    spaced(ctx, o.title.toLocaleUpperCase('fr-CH'), W / 2, by + 152 * k, 10 * k, 'center');
+    const x = 300 * k, y = 340 * k, w = 1320 * k, h = 742 * k;
+    ctx.fillStyle = '#2a0c12'; rr(ctx, x - 50 * k, y - 50 * k, w + 100 * k, h + 100 * k, 26 * k); ctx.fill();
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    blend(ctx, 'soft-light', 0.2, '#ffcf7a', x, y, w, h);
+    const o2 = 26 * k;
+    for (let bxx = x - o2; bxx <= x + w + o2; bxx += 50 * k) { bulb(ctx, bxx, y - o2, 8 * k, on(i++)); bulb(ctx, bxx, y + h + o2, 8 * k, on(i++)); }
+    for (let byy = y + 24 * k; byy <= y + h - 10 * k; byy += 50 * k) { bulb(ctx, x - o2, byy, 8 * k, on(i++)); bulb(ctx, x + w + o2, byy, 8 * k, on(i++)); }
+    ctx.font = `600 ${36 * k}px ${BAR}`; ctx.fillStyle = GOLD;
+    spaced(ctx, `UNE SEULE SÉANCE !   ·   ${prise(o, '   ·   ')}`, W / 2, 1210 * k, 5 * k, 'center');
+  }
+
+  // Générique de fin : la photo, « FIN » et un générique plein d'humour
+  function drawGenerique(ctx, W, k, src, sw, sh, o) {
+    const H = FH * k;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const x = 80 * k, y = 150 * k, w = 1100 * k, h = 619 * k;
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    contrast(ctx, 0.2, x, y, w, h);
+    ctx.textAlign = 'center'; ctx.fillStyle = CREAM;
+    ctx.font = `${130 * k}px ${LIME}`;
+    ctx.fillText('FIN', x + w / 2, 900 * k);
+    ctx.font = `italic ${32 * k}px Georgia, serif`; ctx.fillStyle = 'rgba(243,236,220,.7)';
+    ctx.fillText("Aucun invité n'a été maltraité pendant le tournage.", x + w / 2, 1010 * k);
+    const credits = [['UN FILM DE', 'Tous les invités'], ['SCÉNARIO', 'Improvisé sur place'], ['EFFETS SPÉCIAUX', 'Le photobooth'],
+      ['MUSIQUE', 'Le DJ de la soirée'], ['CASCADES', 'La piste de danse'], ['TRAITEUR', 'Le buffet'], ['PHOTOGRAPHIE', `Prise n° ${o.n}`]];
+    let cy = 190 * k;
+    for (const [role, name] of credits) {
+      ctx.fillStyle = 'rgba(243,236,220,.55)'; ctx.font = `500 ${24 * k}px ${BAR}`;
+      spaced(ctx, role, 1550 * k, cy, 5 * k, 'center');
+      ctx.fillStyle = CREAM; ctx.font = `600 ${36 * k}px ${BAR}`; ctx.textAlign = 'center';
+      ctx.fillText(name, 1550 * k, cy + 44 * k);
+      cy += 128 * k;
+    }
+    fit(ctx, '', 44 * k, LIME, o.title, 1500 * k);
+    ctx.fillStyle = GOLD; ctx.textAlign = 'center';
+    ctx.fillText(o.title, W / 2, 1180 * k);
+    ctx.fillStyle = 'rgba(243,236,220,.6)'; ctx.font = `500 ${26 * k}px ${BAR}`;
+    spaced(ctx, `© ${roman(new Date().getFullYear())}${o.date ? '   ·   ' + o.date : ''}`, W / 2, 1250 * k, 4 * k, 'center');
+  }
+
+  // Vignette « Surprise » : un grand point d'interrogation
+  function drawSurprise(ctx, W, k, src, sw, sh, o) {
+    const H = (o && o.portrait ? PH2 : FH) * k;
+    const K = FETE ? kit() : null;
+    const g = ctx.createRadialGradient(W / 2, H / 2, 20 * k, W / 2, H / 2, W * 0.7);
+    g.addColorStop(0, K ? TT.mix(K.fond, K.rid, 0.4) : '#3a1030'); g.addColorStop(1, K ? K.fond : '#0b0a0c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (K) semis(ctx, K, W, H, { x: W * 0.3, y: H * 0.2, w: W * 0.4, h: H * 0.6 }, k, 24, 9, kindsOf(K));
+    ctx.fillStyle = K ? K.acc : GOLD; ctx.textAlign = 'center';
+    ctx.font = `${760 * k}px ${K ? K.titre : LIME}`;
+    ctx.fillText('?', W / 2, H / 2 + 40 * k);
+  }
+
+  // Sépia : vieux tirage photo aux bords dentelés, glissé dans un album, légende à la plume
+  function deckle(ctx, x, y, w, h, s) {
+    const step = 22 * s, amp = 5 * s;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let i = x; i < x + w; i += step) ctx.quadraticCurveTo(i + step / 2, y - amp, Math.min(i + step, x + w), y);
+    for (let j = y; j < y + h; j += step) ctx.quadraticCurveTo(x + w + amp, j + step / 2, x + w, Math.min(j + step, y + h));
+    for (let i = x + w; i > x; i -= step) ctx.quadraticCurveTo(i - step / 2, y + h + amp, Math.max(i - step, x), y + h);
+    for (let j = y + h; j > y; j -= step) ctx.quadraticCurveTo(x - amp, j - step / 2, x, Math.max(j - step, y));
+    ctx.closePath();
+  }
+  function sepiaScene(ctx, W, H, k, src, sw, sh, o, lay) {
+    const P = (v) => v * k;
+    ctx.fillStyle = '#231d19'; ctx.fillRect(0, 0, W, H);
+    grain(ctx, 0.18, 0, 0, W, H, false);
+    const bx = P(lay.bx), by = P(lay.by), bw = P(lay.bw), bh = P(lay.bh);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = P(30); ctx.shadowOffsetY = P(10);
+    const paper = ctx.createRadialGradient(W / 2, by + bh / 2, P(300), W / 2, by + bh / 2, P(1150));
+    paper.addColorStop(0, '#f1e6cc'); paper.addColorStop(1, '#cfb685');
+    ctx.fillStyle = paper; deckle(ctx, bx, by, bw, bh, k); ctx.fill();
+    ctx.restore();
+    const x = P(lay.x), y = P(lay.y), w = P(lay.w), h = P(lay.h);
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    blend(ctx, 'saturation', 1, '#808080', x, y, w, h);
+    contrast(ctx, 0.35, x, y, w, h);
+    blend(ctx, 'soft-light', 0.85, '#b5793a', x, y, w, h);
+    blend(ctx, 'multiply', 0.22, '#c08a52', x, y, w, h);
+    blend(ctx, 'screen', 0.24, '#5a3f22', x, y, w, h);
+    const v = ctx.createRadialGradient(x + w / 2, y + h / 2, h * 0.4, x + w / 2, y + h / 2, w * 0.62);
+    v.addColorStop(0, 'rgba(60,35,12,0)'); v.addColorStop(1, 'rgba(60,35,12,.6)');
+    ctx.fillStyle = v; ctx.fillRect(x, y, w, h);
+    grain(ctx, 0.22, x, y, w, h, false);
+    const rnd = seeded(5);
+    for (let i = 0; i < 140; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,246,228,.55)' : 'rgba(45,28,12,.45)';
+      ctx.beginPath(); ctx.arc(x + rnd() * w, y + rnd() * h, (0.6 + rnd() * 1.8) * k, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,246,228,.35)'; ctx.lineWidth = P(1.4);
+    for (const [sx, sy, ex, ey] of [[0.18, 0.05, 0.24, 0.6], [0.71, 0.3, 0.66, 0.95], [0.86, 0.02, 0.9, 0.35]]) {
+      ctx.beginPath(); ctx.moveTo(x + sx * w, y + sy * h);
+      ctx.quadraticCurveTo(x + (sx + ex) / 2 * w + P(12), y + (sy + ey) / 2 * h, x + ex * w, y + ey * h); ctx.stroke();
+    }
+    const stain = ctx.createRadialGradient(bx + bw - P(160), by + bh - P(60), 0, bx + bw - P(160), by + bh - P(60), P(260));
+    stain.addColorStop(0, 'rgba(150,105,45,.25)'); stain.addColorStop(1, 'rgba(150,105,45,0)');
+    ctx.fillStyle = stain; ctx.fillRect(bx + bw - P(420), by + bh - P(320), P(420), P(320));
+    ctx.fillStyle = 'rgba(70,50,30,.85)';
+    const cap = `${o.title}${o.date ? ' — ' + o.date : ''}`;
+    fit(ctx, 'italic', P(46), 'Georgia, "Times New Roman", serif', cap, w - P(320)); ctx.textAlign = 'left';
+    ctx.fillText(cap, x + P(70), P(lay.cap));
+    ctx.textAlign = 'right'; ctx.font = `italic ${P(36)}px Georgia, "Times New Roman", serif`;
+    ctx.fillText(`n° ${o.n}`, x + w - P(70), P(lay.cap));
+    ctx.fillStyle = '#141110';
+    for (const [cx, cy, dx, dy] of [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]]) {
+      const a = P(14), b = P(128);
+      ctx.beginPath(); ctx.moveTo(cx - dx * a, cy - dy * a); ctx.lineTo(cx + dx * b, cy - dy * a); ctx.lineTo(cx - dx * a, cy + dy * b); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = P(2);
+      ctx.beginPath(); ctx.moveTo(cx + dx * b, cy - dy * a); ctx.lineTo(cx - dx * a, cy + dy * b); ctx.stroke();
+    }
+  }
+  const SEPIA_L = { bx: 20, by: 36, bw: 1880, bh: 1182, x: 50, y: 66, w: 1820, h: 1024, cap: 1160 };
+  const SEPIA_P = { bx: 20, by: 30, bw: 1280, bh: 1790, x: 50, y: 60, w: 1220, h: 1600, cap: 1740 };
+  const drawSepia = (ctx, W, k, src, sw, sh, o) => sepiaScene(ctx, W, FH * k, k, src, sw, sh, o, SEPIA_L);
+  const drawSepiaP = (ctx, W, k, src, sw, sh, o) => sepiaScene(ctx, W, PH2 * k, k, src, sw, sh, o, SEPIA_P);
+
+  // Code vert : la photo en vert sur fond noir, sous une pluie de chiffres qui défilent
+  const CODE_CHARS = '0123456789ECG=+:<>*';
+  function mix(a) {
+    let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function codeScene(ctx, W, H, k, src, sw, sh, o) {
+    const P = (v) => v * k, t = o.live ? performance.now() : 5200;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    cover(ctx, src, sw, sh, 0, 0, W, H, o.mirror);
+    blend(ctx, 'saturation', 1, '#808080', 0, 0, W, H);
+    contrast(ctx, 0.45, 0, 0, W, H);
+    blend(ctx, 'multiply', 1, '#3cff7a', 0, 0, W, H);
+    blend(ctx, 'multiply', 0.35, '#0b3d1c', 0, 0, W, H);
+    const fs = P(28), colW = P(30), cols = Math.ceil(W / colW), nRows = Math.ceil(H / fs) + 1;
+    ctx.font = `700 ${fs}px "Courier New", Courier, monospace`; ctx.textAlign = 'center';
+    for (let c = 0; c < cols; c++) {
+      const r = seeded(c * 7919 + 13);
+      const speed = 0.006 + r() * 0.009, len = 8 + Math.floor(r() * 18), offset = r() * 9000;
+      const x = c * colW + colW / 2, u = Math.abs((x / W) * 2 - 1), fade = 0.28 + 0.72 * u * u;
+      const head = Math.floor(((t + offset) * speed) % (nRows + len));
+      for (let i = 0; i < len; i++) {
+        const row = head - i;
+        if (row < 0 || row > nRows) continue;
+        const ch = CODE_CHARS.charAt(mix(Math.floor((t + offset) / 140) * 31 + row * 977 + c * 7919) % CODE_CHARS.length);
+        ctx.fillStyle = i === 0 ? `rgba(225,255,230,${Math.min(1, fade + 0.35).toFixed(3)})` : `rgba(60,255,120,${((1 - i / len) * fade).toFixed(3)})`;
+        ctx.fillText(ch, x, row * fs);
+      }
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, H - P(102), W, P(102));
+    ctx.save();
+    ctx.shadowColor = '#3cff7a'; ctx.shadowBlur = P(14); ctx.fillStyle = '#7dff9e';
+    const cursor = !o.live || Math.floor(t / 500) % 2 ? '_' : ' ';
+    const line = `> ${o.title.toLocaleUpperCase('fr-CH')}  ·  ${prise(o, '  ·  ')}${cursor}`;
+    fit(ctx, '700', P(34), '"Courier New", Courier, monospace', line, W - P(96)); ctx.textAlign = 'left';
+    ctx.fillText(line, P(48), H - P(50));
+    ctx.restore();
+  }
+  const drawCode = (ctx, W, k, src, sw, sh, o) => codeScene(ctx, W, FH * k, k, src, sw, sh, o);
+  const drawCodeP = (ctx, W, k, src, sw, sh, o) => codeScene(ctx, W, PH2 * k, k, src, sw, sh, o);
+
+  // ---------- Versions portrait (iPad à la verticale) : image de 1320 × 1920 ----------
+  // Sans filtre : la photo telle quelle, sans cadre ni retouche
+  const drawBrut = (ctx, W, k, src, sw, sh, o) => cover(ctx, src, sw, sh, 0, 0, W, FH * k, o.mirror);
+  const drawBrutP = (ctx, W, k, src, sw, sh, o) => cover(ctx, src, sw, sh, 0, 0, W, PH2 * k, o.mirror);
+
+  function holesV(ctx, H, k, cx) {
+    const w = 26 * k, h = 38 * k, step = 76 * k, r = 6 * k;
+    ctx.fillStyle = 'rgba(233,226,208,.9)';
+    for (let y = (step - h) / 2; y < H; y += step) { rr(ctx, cx - w / 2, y, w, h, r); ctx.fill(); }
+  }
+  function drawPelliculeP(ctx, W, k, src, sw, sh, o) {
+    const H = PH2 * k, x = 70 * k, w = W - 140 * k, h = 1690 * k;
+    ctx.fillStyle = '#0b0a0c'; ctx.fillRect(0, 0, W, H);
+    cover(ctx, src, sw, sh, x, 0, w, h, o.mirror);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x - 2 * k, 0, 2 * k, h); ctx.fillRect(x + w, 0, 2 * k, h); ctx.fillRect(x, h, w, 3 * k);
+    holesV(ctx, H, k, 35 * k); holesV(ctx, H, k, W - 35 * k);
+    fit(ctx, '', 66 * k, LIME, o.title, w - 60 * k);
+    ctx.fillStyle = GOLD; ctx.textAlign = 'center';
+    ctx.fillText(o.title, W / 2, 1772 * k);
+    ctx.font = `600 ${40 * k}px ${BAR}`; ctx.fillStyle = CREAM;
+    ctx.fillText(prise(o, '   ·   '), W / 2, 1858 * k);
+  }
+  function drawAfficheP(ctx, W, k, src, sw, sh, o) {
+    const H = PH2 * k, P = (v) => v * k;
+    cover(ctx, src, sw, sh, 0, 0, W, H, o.mirror);
+    contrast(ctx, 0.45, 0, 0, W, H);
+    const tone = ctx.createLinearGradient(0, 0, 0, H);
+    tone.addColorStop(0, '#1f6f86'); tone.addColorStop(1, '#ff8a3d');
+    blend(ctx, 'soft-light', 0.35, tone, 0, 0, W, H);
+    const top = ctx.createLinearGradient(0, 0, 0, P(260));
+    top.addColorStop(0, 'rgba(0,0,0,.6)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, P(260));
+    const bot = ctx.createLinearGradient(0, P(1150), 0, H);
+    bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, 'rgba(0,0,0,.92)');
+    ctx.fillStyle = bot; ctx.fillRect(0, P(1150), W, H - P(1150));
+    ctx.fillStyle = CREAM; ctx.font = `600 ${P(32)}px ${BAR}`;
+    spaced(ctx, 'EN AVANT-PREMIÈRE', W / 2, P(70), P(9), 'center');
+    const tag = "Ce soir, tous les invités sont à l'affiche.";
+    fit(ctx, 'italic', P(40), 'Georgia, "Times New Roman", serif', tag, W - P(120));
+    ctx.textAlign = 'center';
+    ctx.fillText(tag, W / 2, P(1340));
+    // titre sur une ou deux lignes, coupé au mot le plus équilibré
+    const big = o.title.toLocaleUpperCase('fr-CH');
+    ctx.font = `700 ${P(170)}px ${BAR}`;
+    let lines = [big];
+    if (ctx.measureText(big).width > W - P(120)) {
+      const words = big.split(' ');
+      let best = null;
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+        const m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
+        if (!best || m < best.m) best = { m, a, b };
+      }
+      if (best) lines = [best.a, best.b];
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = P(24); ctx.fillStyle = CREAM; ctx.textAlign = 'center';
+    const ys = lines.length === 1 ? [P(1530)] : [P(1460), P(1615)];
+    lines.forEach((l, i) => { fit(ctx, '700', P(170), BAR, l, W - P(120)); ctx.fillText(l, W / 2, ys.at(i)); });
+    ctx.restore();
+    const bill = `UNE PRODUCTION DE LA SOIRÉE   ·   DISTRIBUTION : TOUS LES INVITÉS   ·   PRISE ${o.n}`;
+    ctx.fillStyle = 'rgba(243,236,220,.8)';
+    fitSpaced(ctx, '500', P(24), BAR, bill, P(3), W - P(100));
+    spaced(ctx, bill, W / 2, P(1735), P(3), 'center');
+    ctx.font = `700 ${P(48)}px ${BAR}`; ctx.fillStyle = GOLD;
+    spaced(ctx, o.date ? `AU CINÉMA LE ${o.date}` : 'AU CINÉMA CE SOIR', W / 2, P(1835), P(6), 'center');
+  }
+
+
+  // ---------- Cadres de fête : couleurs, polices et motifs du thème de la soirée ----------
+  const MOTIF = { anniversaire: 'ballons', enfants: 'etoiles', mariage: 'petales', noel: 'flocons', sobre: 'points', cinema: 'etoiles' };
+  function kit() {
+    const v = TT.vars(TH);
+    return { fond: TH.colors.fond, acc: TH.colors.accent, rid: TH.colors.rideau, txt: TH.colors.texte, clair: v['--or-clair'], sur: v['--sur-or'], sombre: v['--or-sombre'],
+      titre: TT.FONTS[TH.fonts.titre].css, voix: TT.FONTS[TH.fonts.voix].css, texte: TT.FONTS[TH.fonts.texte].css, cols: TT.confetti(TH), motif: MOTIF[TH.preset] || 'etoiles', preset: TH.preset };
+  }
+  const sousTitre = (o) => [o.date, `Photo n° ${o.n}`].filter(Boolean).join('   ·   ');
+  // les motifs, dessinés au trait de la fête
+  function mBallon(ctx, x, y, r, c) {
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, r * 0.05);
+    ctx.beginPath(); ctx.moveTo(x, y + r * 1.1); ctx.bezierCurveTo(x + r * 0.3, y + r * 1.6, x - r * 0.3, y + r * 2.1, x + r * 0.1, y + r * 2.7); ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r * 0.86, r, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - r * 0.13, y + r * 1.13); ctx.lineTo(x + r * 0.13, y + r * 1.13); ctx.lineTo(x, y + r * 0.95); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.4, r * 0.13, r * 0.24, -0.5, 0, Math.PI * 2); ctx.fill();
+  }
+  function mEtoile(ctx, x, y, r, c, a) {
+    ctx.fillStyle = c; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = a + i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  function mFlocon(ctx, x, y, r, c, a) {
+    ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.5, r * 0.11); ctx.lineCap = 'round';
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, r);
+      ctx.moveTo(0, r * 0.55); ctx.lineTo(r * 0.24, r * 0.78); ctx.moveTo(0, r * 0.55); ctx.lineTo(-r * 0.24, r * 0.78); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function mPetale(ctx, x, y, r, c, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * 0.9, -r * 0.5, r * 0.6, r * 0.7, 0, r); ctx.bezierCurveTo(-r * 0.6, r * 0.7, -r * 0.9, -r * 0.5, 0, -r); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.15, -r * 0.2, r * 0.14, r * 0.42, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function mConfetti(ctx, x, y, r, c, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = c; ctx.fillRect(-r, -r * 0.45, r * 2, r * 0.9); ctx.restore(); }
+  function mPoint(ctx, x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
+  function motif(ctx, K, kind, x, y, r, c, a) {
+    if (kind === 'ballons') return mBallon(ctx, x, y, r, c);
+    if (kind === 'etoiles') return mEtoile(ctx, x, y, r, c, a);
+    if (kind === 'flocons') return mFlocon(ctx, x, y, r, c, a);
+    if (kind === 'petales') return mPetale(ctx, x, y, r, c, a);
+    if (kind === 'points') return mPoint(ctx, x, y, r, c);
+    return mConfetti(ctx, x, y, r, c, a);
+  }
+  // des motifs semés autour de la photo (jamais dessus) ; mêmes places à chaque image
+  function semis(ctx, K, W, H, hole, k, n, seed, kinds) {
+    const rnd = seeded(seed);
+    let placed = 0;
+    for (let tries = 0; tries < n * 12 && placed < n; tries++) {
+      const x = rnd() * W, y = rnd() * H, r = (16 + rnd() * 30) * k;
+      if (hole && x > hole.x - r && x < hole.x + hole.w + r && y > hole.y - r && y < hole.y + hole.h + r) continue;
+      const kind = kinds[Math.floor(rnd() * kinds.length)];
+      ctx.globalAlpha = 0.55 + rnd() * 0.4;
+      motif(ctx, K, kind, x, y, kind === 'ballons' ? r * 1.4 : r, K.cols[Math.floor(rnd() * K.cols.length)], rnd() * 6.3);
+      placed++;
+    }
+    ctx.globalAlpha = 1;
+  }
+  const kindsOf = (K) => (K.motif === 'ballons' ? ['ballons', 'confettis', 'confettis'] : K.motif === 'points' ? ['points'] : [K.motif, K.motif, 'confettis']);
+  function fondFete(ctx, K, W, H) {
+    const g = ctx.createRadialGradient(W / 2, H * 0.35, 10, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+    g.addColorStop(0, TT.mix(K.fond, K.rid, 0.35)); g.addColorStop(1, K.fond);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  function legende(ctx, K, o, W, y1, y2, k, maxW, color) {
+    ctx.textAlign = 'center';
+    fit(ctx, '700', 84 * k, K.titre, o.title, maxW);
+    ctx.fillStyle = color || K.acc; ctx.fillText(o.title, W / 2, y1);
+    fit(ctx, '600', 36 * k, K.texte, sousTitre(o), maxW);
+    ctx.fillStyle = K.txt; ctx.globalAlpha = 0.85; ctx.fillText(sousTitre(o), W / 2, y2); ctx.globalAlpha = 1;
+  }
+  // Carte : la photo encadrée de blanc sur le fond du thème, motifs autour, titre et date dessous
+  function drawCarteAny(ctx, W, k, src, sw, sh, o, port) {
+    const K = kit(), H = (port ? PH2 : FH) * k;
+    fondFete(ctx, K, W, H);
+    const P = port ? { x: 100, y: 100, w: 1120, h: 1420 } : { x: 160, y: 80, w: 1600, h: 900 };
+    const x = P.x * k, y = P.y * k, w = P.w * k, h = P.h * k, b = 16 * k;
+    semis(ctx, K, W, H, { x: x - b, y: y - b, w: w + 2 * b, h: h + 2 * b }, k, port ? 26 : 30, 7, kindsOf(K));
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30 * k; ctx.shadowOffsetY = 10 * k;
+    ctx.fillStyle = '#fffdf8'; rr(ctx, x - b, y - b, w + 2 * b, h + 2 * b, 18 * k); ctx.fill(); ctx.restore();
+    cover(ctx, src, sw, sh, x, y, w, h, o.mirror);
+    const cy = port ? 1650 : 1105;
+    legende(ctx, K, o, W, cy * k, (cy + 100) * k, k, W - 200 * k);
+  }
+  const drawCarte = (ctx, W, k, src, sw, sh, o) => drawCarteAny(ctx, W, k, src, sw, sh, o, false);
+  const drawCarteP = (ctx, W, k, src, sw, sh, o) => drawCarteAny(ctx, W, k, src, sw, sh, o, true);
+  // Instantané : un tirage à bord blanc légèrement de travers, légende manuscrite
+  function drawInstantaneAny(ctx, W, k, src, sw, sh, o, port) {
+    const K = kit(), H = (port ? PH2 : FH) * k;
+    fondFete(ctx, K, W, H);
+    const cw = (port ? 1120 : 1080) * k, chh = (port ? 1640 : 1200) * k, m = 48 * k, bot = (port ? 280 : 250) * k;
+    semis(ctx, K, W, H, { x: W / 2 - cw / 2 - 40 * k, y: H / 2 - chh / 2 - 40 * k, w: cw + 80 * k, h: chh + 80 * k }, k, port ? 20 : 34, 11, kindsOf(K));
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.rotate(-0.035);
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 34 * k; ctx.shadowOffsetY = 14 * k;
+    ctx.fillStyle = '#fbf8f1'; ctx.fillRect(-cw / 2, -chh / 2, cw, chh);
+    ctx.shadowColor = 'transparent';
+    cover(ctx, src, sw, sh, -cw / 2 + m, -chh / 2 + m, cw - 2 * m, chh - m - bot, o.mirror);
+    ctx.textAlign = 'center';
+    fit(ctx, '400', 76 * k, K.voix, o.title, cw - 2 * m);
+    ctx.fillStyle = '#2c2433'; ctx.fillText(o.title, 0, chh / 2 - bot * 0.58);
+    fit(ctx, '600', 30 * k, K.texte, sousTitre(o), cw - 2 * m);
+    ctx.fillStyle = 'rgba(44,36,51,.7)'; ctx.fillText(sousTitre(o), 0, chh / 2 - bot * 0.2);
+    // un ruban adhésif en haut
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.rotate(0.06); ctx.fillRect(-90 * k, -chh / 2 - 26 * k, 180 * k, 52 * k);
+    ctx.restore();
+  }
+  const drawInstantane = (ctx, W, k, src, sw, sh, o) => drawInstantaneAny(ctx, W, k, src, sw, sh, o, false);
+  const drawInstantaneP = (ctx, W, k, src, sw, sh, o) => drawInstantaneAny(ctx, W, k, src, sw, sh, o, true);
+  // Bandeau : la photo en grand, un bandeau ondulé aux couleurs du thème avec le titre
+  function drawBandeauAny(ctx, W, k, src, sw, sh, o, port) {
+    const K = kit(), H = (port ? PH2 : FH) * k, bh = (port ? 330 : 260) * k, top = H - bh;
+    cover(ctx, src, sw, sh, 0, 0, W, H, o.mirror);
+    const g = ctx.createLinearGradient(0, top, W, H);
+    g.addColorStop(0, K.acc); g.addColorStop(1, TT.mix(K.acc, K.rid, 0.35));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, top + 24 * k);
+    for (let x = 0; x <= W; x += W / 24) ctx.lineTo(x, top + 24 * k + Math.sin(x / W * Math.PI * 6) * 14 * k);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, bh); ctx.clip();
+    const rnd = seeded(3);
+    for (let i = 0; i < 14; i++) { const side = i % 2 ? W - rnd() * W * 0.16 : rnd() * W * 0.16; ctx.globalAlpha = 0.5; motif(ctx, K, kindsOf(K)[i % 3], side, top + (40 + rnd() * (bh / k - 60)) * k, (14 + rnd() * 18) * k, i % 3 ? K.fond : '#ffffff', rnd() * 6); }
+    ctx.restore(); ctx.globalAlpha = 1;
+    const mid = top + bh / 2 + 10 * k;
+    ctx.textAlign = 'center';
+    fit(ctx, '700', (port ? 86 : 80) * k, K.titre, o.title, W - 420 * k);
+    ctx.fillStyle = K.sur; ctx.fillText(o.title, W / 2, mid - 26 * k);
+    fit(ctx, '600', 34 * k, K.texte, sousTitre(o), W - 420 * k);
+    ctx.globalAlpha = 0.8; ctx.fillText(sousTitre(o), W / 2, mid + 58 * k); ctx.globalAlpha = 1;
+  }
+  const drawBandeau = (ctx, W, k, src, sw, sh, o) => drawBandeauAny(ctx, W, k, src, sw, sh, o, false);
+  const drawBandeauP = (ctx, W, k, src, sw, sh, o) => drawBandeauAny(ctx, W, k, src, sw, sh, o, true);
+  // Pluie de fête : cadre aux reflets de la couleur principale, motifs qui débordent sur la photo
+  function drawPluieAny(ctx, W, k, src, sw, sh, o, port) {
+    const K = kit(), H = (port ? PH2 : FH) * k, b = 56 * k, cap = (port ? 230 : 190) * k;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, K.clair); g.addColorStop(0.45, K.acc); g.addColorStop(0.55, K.sombre); g.addColorStop(1, K.clair);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = K.fond; rr(ctx, b * 0.5, b * 0.5, W - b, H - b, 26 * k); ctx.fill();
+    cover(ctx, src, sw, sh, b, b, W - 2 * b, H - 2 * b - cap, o.mirror);
+    // motifs sur le pourtour (par-dessus le bord de la photo)
+    const rnd = seeded(5), kinds = kindsOf(K);
+    for (let i = 0; i < (port ? 30 : 36); i++) {
+      const edge = Math.floor(rnd() * 4), t = rnd();
+      const x = edge === 0 ? t * W : edge === 1 ? W - b * rnd() * 1.6 : edge === 2 ? t * W : b * rnd() * 1.6;
+      const y = edge === 0 ? b * rnd() * 1.6 : edge === 2 ? H - cap - b * rnd() * 0.8 : t * (H - cap);
+      ctx.globalAlpha = 0.9; motif(ctx, K, kinds[i % kinds.length], x, y, (18 + rnd() * 26) * k, K.cols[i % K.cols.length], rnd() * 6.3);
+    }
+    ctx.globalAlpha = 1;
+    legende(ctx, K, o, W, H - b - cap * 0.62, H - b - cap * 0.16, k, W - 4 * b, K.acc);
+  }
+  const drawPluie = (ctx, W, k, src, sw, sh, o) => drawPluieAny(ctx, W, k, src, sw, sh, o, false);
+  const drawPluieP = (ctx, W, k, src, sw, sh, o) => drawPluieAny(ctx, W, k, src, sw, sh, o, true);
+
+  const DRAW = { brut: drawBrut, pellicule: drawPellicule, tapis: drawTapis, muet: drawMuet, affiche: drawAffiche, billet: drawBillet, clap: drawClap,
+    salle: drawSalle, drivein: drawDrivein, lumieres: drawLumieres, sepia: drawSepia, code: drawCode,
+    generique: drawGenerique, surprise: drawSurprise, carte: drawCarte, instantane: drawInstantane, bandeau: drawBandeau, pluie: drawPluie };
+  const DRAWP = { brut: drawBrutP, pellicule: drawPelliculeP, affiche: drawAfficheP, code: drawCodeP, sepia: drawSepiaP,
+    muet: drawMuetP, tapis: drawTapisP, surprise: drawSurprise, carte: drawCarteP, instantane: drawInstantaneP, bandeau: drawBandeauP, pluie: drawPluieP };
+  function compose(ctx, W, src, sw, sh, o) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.textBaseline = 'middle';
+    if (o.portrait) (DRAWP[o.theme] || DRAWP[DEF_FRAME])(ctx, W, W / PW, src, sw, sh, o);
+    else (DRAW[o.theme] || DRAW[DEF_FRAME])(ctx, W, W / FW, src, sw, sh, o);
+    ctx.restore();
+  }
+
+  // ---------- File d'envoi (survit aux coupures et au rechargement) ----------
+  const Q = (() => {
+    let dbp = null, mem = [];
+    function open() {
+      if (!dbp) dbp = new Promise((res, rej) => {
+        try {
+          const r = indexedDB.open('photobooth', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'uid' });
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        } catch (e) { rej(e); }
+      });
+      return dbp;
+    }
+    async function tx(mode, fn) {
+      const db = await open();
+      return new Promise((res, rej) => {
+        const t = db.transaction('q', mode);
+        const req = fn(t.objectStore('q'));
+        t.oncomplete = () => res(req ? req.result : undefined);
+        t.onerror = () => rej(t.error);
+        t.onabort = () => rej(t.error);
+      });
+    }
+    return {
+      async add(it) { try { await tx('readwrite', (s) => s.put(it)); } catch (e) { mem.push(it); } },
+      async all() {
+        let a = [];
+        try { a = (await tx('readonly', (s) => s.getAll())) || []; } catch (e) {}
+        return a.concat(mem).sort((x, y) => x.ts - y.ts);
+      },
+      async del(uid) {
+        mem = mem.filter((m) => m.uid !== uid);
+        try { await tx('readwrite', (s) => s.delete(uid)); } catch (e) {}
+      },
+    };
+  })();
+
+  let pending = 0, online = null, flushing = false, codeBad = false;
+
+  function setStatus() {
+    status.classList.toggle('off', online === false || codeBad);
+    status.classList.toggle('wait', online === null || (pending > 0 && online !== false));
+    if (codeBad) statusTxt.textContent = 'Mot de passe à saisir';
+    else if (online === false) statusTxt.textContent = pending ? `Hors ligne · ${pending} en attente` : 'Hors ligne';
+    else if (pending) statusTxt.textContent = `Envoi… ${pending} en attente`;
+    else if (online) statusTxt.textContent = `En ligne · ${serverCount} photo${serverCount > 1 ? 's' : ''}`;
+    else statusTxt.textContent = 'Connexion…';
+  }
+
+  async function flush() {
+    if (flushing || (!code && !hostPc)) return;
+    flushing = true;
+    try {
+      const items = await Q.all();
+      pending = items.length;
+      setStatus();
+      for (const it of items) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 45000);
+        let r;
+        try {
+          r = await fetch(PB.BASE + '/api/pb/upload', {
+            method: 'POST',
+            headers: { 'content-type': 'image/jpeg', 'x-code': code, 'x-upload-id': it.uid },
+            body: it.blob,
+            signal: ctl.signal,
+          });
+        } finally { clearTimeout(timer); }
+        if (r.status === 401) { codeBad = true; break; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        serverCount = Math.max(serverCount, j.photo.n);
+        await Q.del(it.uid);
+        pending = Math.max(0, pending - 1);
+        codeBad = false;
+        online = true;
+        setStatus();
+      }
+      if (!codeBad) online = true;
+    } catch (e) {
+      online = false;
+    } finally {
+      flushing = false;
+      pending = (await Q.all()).length;
+      setStatus();
+    }
+  }
+  setInterval(flush, 5000);
+  addEventListener('online', flush);
+
+  async function refreshCount() {
+    if (!code && !hostPc) return;
+    const res = await PB.check(code);
+    if (res.ok) { serverCount = res.count; online = true; codeBad = false; if (res.code !== code) code = res.code; }
+    else if (res.reason === 'code') codeBad = true;
+    else online = false;
+    setStatus();
+  }
+
+  // ---------- Caméra ----------
+  let stream = null;
+  function stopCamera() {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  function camError(text) {
+    $('camErrTxt').textContent = text;
+    $('camErr').classList.add('on');
+  }
+  async function startCamera() {
+    stopCamera();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camError("Ce navigateur ne donne pas accès à la caméra. Ouvrez la page dans Safari, à une adresse en https.");
+      return;
+    }
+    const v = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+    if (S.deviceId) v.deviceId = { exact: S.deviceId }; else v.facingMode = 'user';
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    } catch (e) {
+      if (S.deviceId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
+        S.deviceId = ''; saveS(); return startCamera();
+      }
+      camError(e.name === 'NotAllowedError'
+        ? "L'accès à la caméra a été refusé. Autorisez l'appareil photo pour ce site dans les réglages de Safari, puis touchez Réessayer."
+        : "La caméra n'a pas pu démarrer (" + e.name + "). Fermez les autres apps qui l'utilisent, puis touchez Réessayer.");
+      return;
+    }
+    $('camErr').classList.remove('on');
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    listCameras();
+  }
+  async function listCameras() {
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      const sel = $('cfgCam');
+      sel.innerHTML = '<option value="">Caméra avant (par défaut)</option>';
+      devs.forEach((d, i) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId;
+        o.textContent = d.label || `Caméra ${i + 1}`;
+        sel.appendChild(o);
+      });
+      sel.value = S.deviceId || '';
+    } catch (e) {}
+  }
+  $('camRetry').addEventListener('click', startCamera);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    keepAwake();
+    const t = stream && stream.getVideoTracks()[0];
+    if (!t || t.readyState === 'ended') startCamera();
+  });
+
+  // ---------- Écran allumé, sons ----------
+  let wake = null;
+  async function keepAwake() {
+    try {
+      if ('wakeLock' in navigator && !wake) {
+        wake = await navigator.wakeLock.request('screen');
+        wake.addEventListener('release', () => { wake = null; });
+      }
+    } catch (e) {}
+  }
+  let ac = null;
+  function audio() {
+    if (!S.sound) return null;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+    } catch (e) { return null; }
+    return ac;
+  }
+  function beep(f, d) {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + d + 0.02);
+  }
+  function shutter() {
+    const a = audio(); if (!a) return;
+    const len = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const s = a.createBufferSource(), g = a.createGain();
+    g.gain.value = 0.6; s.buffer = buf; s.connect(g).connect(a.destination); s.start();
+  }
+
+  // ---------- Aperçu en direct ----------
+  const nextN = () => serverCount + pending + 1;
+  let state = 'idle';
+
+  // Orientation : paysage (iPad à l'horizontale) ou portrait (iPad à la verticale)
+  const isPortrait = () => window.innerHeight > window.innerWidth;
+  let portrait = isPortrait();
+  document.documentElement.classList.toggle('portrait', portrait);
+  const baseW = () => (portrait ? PW : FW), baseH = () => (portrait ? PH2 : FH);
+
+  // Image de la caméra, tournée si le réglage « Tourner l'image » est utilisé
+  const rotC = document.createElement('canvas'), rotX = rotC.getContext('2d');
+  function cam() {
+    const vw = video.videoWidth, vh = video.videoHeight, r = Number(S.rot) || 0;
+    if (!(video.readyState >= 2 && vw)) return [null, 0, 0];
+    if (!r) return [video, vw, vh];
+    const swap = r % 180 !== 0, w = swap ? vh : vw, h = swap ? vw : vh;
+    if (rotC.width !== w || rotC.height !== h) { rotC.width = w; rotC.height = h; }
+    rotX.save(); rotX.translate(w / 2, h / 2); rotX.rotate(r * Math.PI / 180); rotX.drawImage(video, -vw / 2, -vh / 2); rotX.restore();
+    return [rotC, w, h];
+  }
+
+  function sizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(frame.clientWidth * dpr), h = Math.round(w * baseH() / baseW());
+    if (live.width !== w || live.height !== h) { live.width = w; live.height = h; }
+  }
+  function loop() {
+    requestAnimationFrame(loop);
+    if (state === 'review') return;
+    sizeCanvas();
+    const [src, sw, sh] = cam();
+    compose(lctx, live.width, src, sw, sh,
+      { mirror: true, title: cfg.title, date: cfg.date, n: nextN(), theme: shownTheme(), portrait, live: true });
+  }
+
+  // ---------- Prise de vue ----------
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function sweep(ms) {
+    return new Promise((done) => {
+      const t0 = performance.now();
+      (function f(t) {
+        const a = Math.min(1, Math.max(0, (t - t0) / ms));
+        dial.style.setProperty('--a', a);
+        if (a < 1) requestAnimationFrame(f); else done();
+      })(t0);
+    });
+  }
+
+  let current = null, autoTimer = null;
+
+  // « Surprise » : un décor tiré au sort au début du compte à rebours
+  let lockedTheme = null;
+  const pool = () => {
+    const p = offered().filter((id) => id !== 'surprise');
+    return p.length ? p : [DEF_FRAME];
+  };
+  const selKey = () => (portrait ? 'themeP' : 'theme');
+  function shownTheme() {
+    if (S[selKey()] !== 'surprise') return S[selKey()];
+    if (lockedTheme) return lockedTheme;
+    const p = pool();
+    return p.at(Math.floor(performance.now() / 1200) % p.length);
+  }
+  async function countdown() {
+    if (state !== 'idle' && state !== 'review') return;
+    if (!(video.readyState >= 2 && video.videoWidth)) { startCamera(); return; }
+    clearAuto();
+    const p = pool();
+    lockedTheme = S[selKey()] === 'surprise' ? p.at(Math.floor(Math.random() * p.length)) : null;
+    state = 'countdown';
+    document.body.className = 'busy';
+    leader.classList.add('on');
+    for (let i = Number(S.count) || 3; i >= 1; i--) {
+      num.textContent = i;
+      beep(i === 1 ? 1320 : 990, 0.14);
+      await sweep(1000);
+    }
+    leader.classList.remove('on');
+    await capture();
+  }
+
+  async function capture() {
+    const c = document.createElement('canvas');
+    c.width = baseW(); c.height = baseH();
+    const n = nextN();
+    const [src, sw, sh] = cam();
+    compose(c.getContext('2d'), c.width, src, sw, sh,
+      { mirror: !!S.mirror, title: cfg.title, date: cfg.date, n, theme: shownTheme(), portrait, live: false });
+    shutter();
+    const fl = $('flash');
+    fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    current = { uid: Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''), blob, ts: Date.now() };
+    current.canvas = c;
+    try { current.file = new File([blob], `photobooth-eccg-${n}.jpg`, { type: 'image/jpeg' }); } catch (e) {}
+    current.n = n;
+    const pb = $('print');
+    pb.hidden = !S.print || S.print === 'off';  // 'on' (anciennes valeurs « share » et « direct » : activé)
+    pb.textContent = 'Imprimer';
+    pb.classList.remove('done');
+    if (shot.src) URL.revokeObjectURL(shot.src);
+    shot.src = URL.createObjectURL(blob);
+    state = 'review';
+    document.body.className = 'review';
+    if (S.print && S.print !== 'off' && fsActive()) {
+      try { const p = fsExit.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+    startAuto();
+  }
+
+  function clearAuto() {
+    if (autoTimer) cancelAnimationFrame(autoTimer);
+    autoTimer = null;
+    sendBtn.style.setProperty('--p', 0);
+  }
+  function startAuto() {
+    clearAuto();
+    const secs = Number(S.auto) || 0;
+    if (!secs) return;
+    const t0 = performance.now();
+    const f = (t) => {
+      const p = Math.min(1, (t - t0) / (secs * 1000));
+      sendBtn.style.setProperty('--p', p);
+      if (p >= 1) { autoTimer = null; send(); } else autoTimer = requestAnimationFrame(f);
+    };
+    autoTimer = requestAnimationFrame(f);
+  }
+
+  async function send() {
+    if (state !== 'review' || !current) return;
+    clearAuto();
+    state = 'sending';
+    document.body.className = 'busy';
+    await Q.add(current);
+    current = null;
+    pending++;
+    setStatus();
+    flush();
+    toast.classList.add('on');
+    await wait(2200);
+    toast.classList.remove('on');
+    state = 'idle';
+    document.body.className = '';
+  }
+
+  // ---------- Plein écran ----------
+  // Sur iPad, Safari n'accepte le plein écran qu'en réponse à un toucher.
+  // Depuis l'icône de l'écran d'accueil, la cabine est déjà en plein écran.
+  const root = document.documentElement;
+  const fsRequest = root.requestFullscreen || root.webkitRequestFullscreen;
+  const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
+  const standalone = navigator.standalone === true ||
+    matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function enterFs() {
+    if (!fsRequest || standalone || fsActive()) return;
+    try {
+      const p = fsRequest.call(root);
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function toggleFs() {
+    if (fsActive()) {
+      try { const p = fsExit.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    } else enterFs();
+  }
+  $('fsBtn').hidden = !fsRequest || standalone;
+  $('fsBtn').addEventListener('click', toggleFs);
+
+  frame.addEventListener('click', (e) => {
+    audio(); keepAwake();
+    // Pas de plein écran au toucher sur « Imprimer » : la fenêtre d'impression serait cachée derrière
+    if (S.fs && !e.target.closest('#print')) enterFs();
+    if (e.target.closest('#actions') || e.target.closest('#themes')) return;
+    if (state === 'idle') countdown();
+  });
+  frame.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && state === 'idle') { e.preventDefault(); countdown(); }
+  });
+  $('retake').addEventListener('click', () => { current = null; state = 'idle'; document.body.className = ''; countdown(); });
+  sendBtn.addEventListener('click', send);
+
+  // ---------- Impression ----------
+  let noticeTimer = null;
+  function notice(text) {
+    const el = $('notice');
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => el.classList.remove('on'), 5000);
+  }
+  function afterPrint() {
+    const pb = $('print');
+    pb.textContent = 'Imprimer encore';
+    pb.classList.add('done');
+    if (state === 'review') startAuto();
+  }
+  // Appelé directement dans le geste de l'utilisateur : Safari l'exige pour le partage et l'impression
+  $('print').addEventListener('click', () => {
+    if (state !== 'review' || !current) return;
+    clearAuto();
+    // le menu Partager et l'impression s'affichent mal par-dessus le plein écran : on en sort
+    if (fsActive()) { try { const p = fsExit.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    let job;
+    try { job = PB.printPhoto(current.canvas, current.canvas.width, current.canvas.height, `photobooth-eccg-${current.n || 1}.jpg`); }
+    catch (e) { job = Promise.resolve('error'); }
+    job.then((r) => {
+      if (r === 'error') {
+        notice("Le menu d'impression ne s'est pas ouvert. Touchez à nouveau « Imprimer ».");
+        startAuto();
+      } else afterPrint();
+    });
+  });
+
+  // ---------- Choix du décor ----------
+  function enabledThemes() {
+    const off = Array.isArray(S.themesOff) ? S.themesOff : [];
+    const ids = THEMES.map((t) => t.id).filter((id) => !off.includes(id));
+    return ids.length ? ids : THEMES.map((t) => t.id);
+  }
+  // Décors proposés dans l'orientation actuelle (en portrait, seulement ceux qui ont une version verticale)
+  function offered() {
+    const ids = enabledThemes().filter((id) => !portrait || THEMES.some((t) => t.id === id && t.p));
+    return ids.length ? ids : [DEF_FRAME];
+  }
+  const themesEl = $('themes');
+  function renderChooser() {
+    const ids = offered();
+    if (!ids.includes(S[selKey()])) S[selKey()] = ids.includes(DEF_FRAME) ? DEF_FRAME : ids.at(0);
+    const cw = portrait ? 198 : 288, ch = portrait ? 288 : 198;
+    themesEl.innerHTML = THEMES.filter((t) => ids.includes(t.id)).map((t) =>
+      `<button type="button" class="th" role="radio" data-theme="${t.id}" aria-checked="false"><canvas width="${cw}" height="${ch}"></canvas><span>${t.name}</span></button>`).join('');
+    markTheme();
+    drawThumbs();
+  }
+  function markTheme() {
+    themesEl.querySelectorAll('.th').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.theme === S[selKey()])));
+  }
+  themesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.th');
+    if (!b) return;
+    S[selKey()] = b.dataset.theme; saveS(); markTheme();
+  });
+  // Miniatures en direct : chaque ambiance avec l'image actuelle de la caméra
+  function drawThumbs() {
+    if (state !== 'idle') return;
+    const [src, sw, sh] = cam();
+    themesEl.querySelectorAll('.th').forEach((b) => {
+      const c = b.querySelector('canvas');
+      compose(c.getContext('2d'), c.width, src, sw, sh,
+        { mirror: true, title: cfg.title, date: cfg.date, n: nextN(), theme: b.dataset.theme, portrait, live: false });
+    });
+  }
+  renderChooser();
+  setInterval(drawThumbs, 700);
+
+  // L'iPad tourne : on passe en portrait ou en paysage, avec les décors correspondants
+  function onOrient() {
+    const p = isPortrait();
+    if (p === portrait) return;
+    portrait = p;
+    document.documentElement.classList.toggle('portrait', portrait);
+    lockedTheme = null;
+    renderChooser();
+  }
+  addEventListener('resize', onOrient);
+  addEventListener('orientationchange', () => setTimeout(onOrient, 300));
+
+  // ---------- Fenêtre de réglages ----------
+  const dlg = $('settings');
+  function openSettings(msg) {
+    $('cfgCode').value = code;
+    $('cfgCount').value = String(S.count);
+    $('cfgAuto').value = String(S.auto);
+    $('cfgMirror').checked = !!S.mirror;
+    $('cfgSound').checked = !!S.sound;
+    $('cfgPrint').value = S.print && S.print !== 'off' ? 'on' : 'off';
+    const on = enabledThemes();
+    $('cfgThemes').innerHTML = THEMES.map((t) =>
+      `<label><input type="checkbox" value="${t.id}"${on.includes(t.id) ? ' checked' : ''}> ${t.name}${t.p ? '' : ' <small>(paysage)</small>'}</label>`).join('');
+    $('cfgRot').value = String(Number(S.rot) || 0);
+    $('cfgFs').checked = S.fs !== false;
+    $('cfgCam').value = S.deviceId || '';
+    $('cfgMsg').textContent = msg || '';
+    if (!dlg.open) dlg.showModal();
+  }
+  $('gear').addEventListener('click', () => openSettings());
+  $('cfgClose').addEventListener('click', () => dlg.close());
+  $('cfg').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const newCode = $('cfgCode').value.trim();
+    $('cfgMsg').textContent = 'Vérification…';
+    const res = await PB.check(newCode);
+    if (!res.ok && res.reason === 'code') { $('cfgMsg').textContent = 'Mot de passe incorrect.'; return; }
+    if (!res.ok && res.reason === 'wait') { $('cfgMsg').textContent = 'Trop d’essais : patientez un peu.'; return; }
+    code = res.ok ? res.code : newCode; PB.setCode(code); codeBad = false;
+    if (res.ok) { serverCount = res.count; online = true; }
+    const cam = $('cfgCam').value;
+    const camChanged = cam !== (S.deviceId || '');
+    S = { ...S, deviceId: cam, count: Number($('cfgCount').value), auto: Number($('cfgAuto').value),
+          mirror: $('cfgMirror').checked, sound: $('cfgSound').checked, print: $('cfgPrint').value, fs: $('cfgFs').checked, rot: Number($('cfgRot').value) || 0,
+          themesOff: Array.from($('cfgThemes').querySelectorAll('input:not(:checked)'), (i) => i.value) };
+    saveS();
+    renderChooser();
+    dlg.close();
+    setStatus();
+    flush();
+    if (camChanged) startCamera();
+  });
+
+  // ---------- Démarrage ----------
+  (async () => {
+    setStatus();
+    requestAnimationFrame(loop);
+    PB.config().then((c) => { cfg = c; });
+    if (document.fonts) {
+      document.fonts.load('58px Limelight');
+      document.fonts.load('600 40px "Barlow Condensed"');
+      if (TH) { const K = kit(); for (const f of [`700 80px ${K.titre}`, `400 70px ${K.voix}`, `600 36px ${K.texte}`]) document.fonts.load(f).then(drawThumbs, () => {}); }
+    }
+    setInterval(() => PB.config().then((c) => {
+      cfg = c;
+      if (!c.theme || !TT) return;
+      const n = TT.normalize(c.theme);
+      if (JSON.stringify(n) === JSON.stringify(TH)) return;
+      if (n.cabine !== TH.cabine && state === 'idle') { location.reload(); return; }
+      TH = n; TT.apply(n); drawThumbs();
+    }), 30000);
+    startCamera();
+    // (sur l'ordinateur qui fait tourner l'application, aucun mot de passe n'est demandé)
+    if (!code) { if ((await PB.check('')).ok) hostPc = true; else openSettings('Saisissez le mot de passe de la soirée.'); }
+    else {
+      await refreshCount();
+      if (codeBad) openSettings('Saisissez le mot de passe de la soirée.');
+    }
+    flush();
+  })();
+}
+</script>
+</body>
+</html>

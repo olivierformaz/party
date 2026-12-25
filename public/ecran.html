@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de projection — Tapis Rouge</title>
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<link rel="stylesheet" href="/assets/stage.css">
+<link rel="stylesheet" href="/assets/decors.css">
+<link rel="stylesheet" href="/assets/anim.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #scene { position: fixed; inset: 0; }
+  body.idle { cursor: none; }
+  .gate { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: rgba(0,0,0,.86); color: var(--ivoire); font-family: var(--f-texte); cursor: pointer; text-align: center; padding: 20px; }
+  .gate h1 { margin: 0; font: 900 clamp(28px, 4vw, 56px)/1.1 var(--f-titre); }
+  .gate p { margin: 0; font: italic 400 clamp(18px, 2vw, 26px)/1.4 var(--f-voix); max-width: 760px; }
+  .gate button { font: 700 20px/1 var(--f-texte); letter-spacing: .04em; padding: 18px 34px 15px; border: 0; border-radius: 40px; background: var(--or-degrade); color: #1c1204; cursor: pointer; }
+  .gate small { font: 400 15px/1.6 var(--f-texte); color: var(--fume); max-width: 680px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; padding: 12px 22px 10px; border-radius: 30px; background: rgba(20,14,6,.92); border: 1px solid rgba(var(--or-rgb),.5); color: var(--ivoire); font: 600 16px/1.2 var(--f-texte); opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .offline { position: fixed; left: 14px; bottom: 12px; z-index: 95; display: none; align-items: center; gap: 8px; font: 600 14px/1 var(--f-texte); color: #ff9aa2; }
+  .offline::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #e2414f; animation: blink 1s infinite alternate; }
+  body.disconnected .offline { display: flex; }
+  @keyframes blink { to { opacity: .2; } }
+  .preload { position: fixed; left: 14px; bottom: 12px; z-index: 94; padding: 7px 12px 5px; border-radius: 20px; background: rgba(15,11,5,.9); border: 1px solid rgba(var(--or-rgb),.4); color: var(--or-clair); font: 600 13px/1.2 var(--f-texte); opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .preload.on { opacity: 1; }
+  .preload.ok { color: #9fe0b9; border-color: rgba(63,191,122,.5); }
+  .gate-pre { font: 600 15px/1.4 var(--f-texte) !important; font-style: normal !important; color: var(--or); min-height: 20px; }
+  .help { position: fixed; right: 18px; bottom: 18px; z-index: 96; display: none; padding: 18px 22px; border-radius: 10px; background: rgba(15,11,5,.96); border: 1px solid rgba(var(--or-rgb),.5); color: var(--ivoire); font: 400 15px/1.7 var(--f-texte); }
+  .help.on { display: block; }
+  .help h3 { margin: 0 0 6px; font: 700 15px/1.4 var(--f-titre); color: var(--or); letter-spacing: .08em; }
+  .help kbd { display: inline-block; min-width: 26px; padding: 1px 6px; margin-right: 6px; border: 1px solid rgba(var(--or-rgb),.5); border-radius: 4px; font: 600 13px/1.5 var(--f-texte); text-align: center; color: var(--or-clair); }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="gate" id="gate" role="button" tabindex="0">
+  <h1 class="gold-text">Lever de rideau</h1>
+  <p>Cliquez pour lancer la projection en plein écran. Ce clic autorise aussi le son des vidéos et des extraits audio.</p>
+  <button type="button">Lancer la projection</button>
+  <p id="gate-pre" class="gate-pre"></p>
+  <small>Touches : → ou espace pour avancer, ← pour reculer, P lecture/pause, M musique de fond, Q code QR, B écran noir, L classement, H aide. Les télécommandes de présentation fonctionnent aussi.</small>
+</div>
+<div class="toast" id="toast"></div>
+<div class="offline">Connexion au serveur perdue — reconnexion…</div>
+<div class="preload" id="preload"></div>
+<div class="help" id="help">
+  <h3>Raccourcis</h3>
+  <div><kbd>→</kbd><kbd>Espace</kbd>Avancer (ouvrir, révéler, slide suivante)</div>
+  <div><kbd>←</kbd>Revenir en arrière</div>
+  <div><kbd>P</kbd>Lecture / pause du média · <kbd>R</kbd>Rejouer</div>
+  <div><kbd>+</kbd>10 secondes de plus au minuteur</div>
+  <div><kbd>Q</kbd>Code QR · <kbd>L</kbd>Classement · <kbd>B</kbd>Écran noir</div>
+  <div><kbd>M</kbd>Musique de fond · <kbd>F</kbd>Plein écran · <kbd>H</kbd>Aide</div>
+</div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/assets/theme.js"></script>
+<script src="/assets/stage.js"></script>
+<script src="/assets/decors.js"></script>
+<script src="/assets/sons.js"></script>
+<script>
+(function () {
+  const stage = new TR.Stage(document.getElementById('scene'));
+  const socket = io(window.TR_BASE || '/', { transports: ['websocket', 'polling'], tryAllTransports: true });
+  let canDrive = false;
+  let view = null;
+  let token = '';
+  try { token = localStorage.getItem((window.TR_BASE || '') + '|tr-token') || localStorage.getItem('tr-owner') || ''; } catch {}
+
+  const toastEl = document.getElementById('toast');
+  let toastT;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); }
+
+  socket.on('connect', () => {
+    document.body.classList.remove('disconnected');
+    socket.emit('hello', { role: 'screen', token }, (r) => { canDrive = !!(r && r.canDrive); });
+  });
+  socket.on('disconnect', () => document.body.classList.add('disconnected'));
+  let themeKey = JSON.stringify((window.TR_EVENT || {}).theme || null);
+  function setTheme(th) {
+    const k = JSON.stringify(th || null);
+    if (!th || k === themeKey) return false;
+    themeKey = k;
+    TR.theme.apply(th);
+    return true;
+  }
+  socket.on('theme', (th) => { if (setTheme(th) && view) { view = Object.assign({}, view, { theme: th }); stage.retheme(); } });
+  socket.on('state', (v) => {
+    view = v;
+    const newTheme = setTheme(v.theme);
+    if (v.online) preload(v.mediaList || []);
+    if (v.sfx) { TR.sfxOn = !!v.sfx.on && started; TR.sfx.setVolume(v.sfx.volume); TR.sfx.setCustom(v.sfx.files); TR.sfx.prefetch(); }
+    stage.set(v);
+    if (newTheme) stage.retheme();
+    music(v.music);
+  });
+
+  // ------------------------------------------------ musique de fond (fondu enchaîné, baisse pendant les médias des slides)
+  let started = false;
+  const bgm = new Audio();
+  bgm.loop = true; bgm.preload = 'auto';
+  let bgmSrc = '', bgmWant = false, bgmTarget = 0.35, duck = 1, fadeT = null;
+  function fadeTo(vol, ms, then) {
+    clearInterval(fadeT);
+    const from = bgm.volume, t0 = performance.now();
+    fadeT = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      bgm.volume = Math.max(0, Math.min(1, from + (vol - from) * k));
+      if (k >= 1) { clearInterval(fadeT); if (then) then(); }
+    }, 40);
+  }
+  let sfxDuck = 1, sfxDuckT = null, rolling = false;
+  const level = () => bgmTarget * duck * sfxDuck;
+  // la musique s'efface un peu pendant les fanfares et le roulement, puis revient
+  function setSfxDuck(d, ms) { if (d === sfxDuck) return; sfxDuck = d; if (bgmWant && !bgm.paused) fadeTo(level(), ms); }
+  TR.sfx.onPlay = (dur) => {
+    if (dur < 1.5) return;
+    setSfxDuck(0.4, 250);
+    clearTimeout(sfxDuckT);
+    sfxDuckT = setTimeout(() => { if (!rolling) setSfxDuck(1, 1800); }, Math.min(dur, 9) * 1000);
+  };
+  TR.sfx.onRoll = (on) => { rolling = on; if (on) setSfxDuck(0.4, 400); else { clearTimeout(sfxDuckT); sfxDuckT = setTimeout(() => setSfxDuck(1, 1800), 4000); } };
+  function music(m) {
+    if (!m) return;
+    bgmTarget = m.volume;
+    const want = !!m.playing && !!m.src && started;
+    const src = m.src ? TR.mediaUrl(m.src) : '';
+    if (want && m.src !== bgmSrc) {
+      const swap = () => { bgmSrc = m.src; bgm.src = src; bgm.volume = 0; bgm.play().then(() => fadeTo(level(), 1500)).catch(() => {}); };
+      if (!bgm.paused) fadeTo(0, 700, swap); else swap();
+    } else if (want && bgm.paused) { bgm.volume = 0; bgm.play().then(() => fadeTo(level(), 1500)).catch(() => {}); }
+    else if (!want && !bgm.paused) fadeTo(0, 1200, () => bgm.pause());
+    else if (want) fadeTo(level(), 400);
+    bgmWant = want;
+  }
+  window.__bgm = bgm; // utile pour vérifier l'état de la musique
+
+  // Version en ligne : on télécharge tous les médias dès l'ouverture de l'écran,
+  // pour que vidéos et sons démarrent sans attendre, même si la connexion de la salle faiblit.
+  const queued = new Set();
+  let total = 0, done = 0, failed = 0, running = false;
+  const queue = [];
+  const pre = document.getElementById('preload');
+  function showPre() {
+    if (!total) return;
+    pre.classList.add('on');
+    pre.classList.toggle('ok', done + failed >= total && !failed);
+    pre.textContent = done + failed < total ? `Préchargement des médias : ${done} / ${total}` : failed ? `Médias prêts (${failed} indisponible${failed > 1 ? 's' : ''})` : 'Médias prêts';
+    const g = document.getElementById('gate-pre');
+    if (g) g.textContent = pre.textContent;
+    if (done + failed >= total) { clearTimeout(showPre.t); showPre.t = setTimeout(() => pre.classList.remove('on'), 4000); }
+  }
+  function preload(list) {
+    for (const src of list) if (!queued.has(src)) { queued.add(src); queue.push(src); total++; }
+    showPre();
+    if (!running) next();
+  }
+  async function next() {
+    const src = queue.shift();
+    if (!src) { running = false; return; }
+    running = true;
+    try {
+      const r = await fetch(src);
+      if (!r.ok) throw new Error(r.status);
+      const blob = await r.blob();
+      TR.mediaCache[src] = URL.createObjectURL(blob);
+      done++;
+    } catch { failed++; }
+    showPre();
+    next();
+  }
+  socket.on('arena', (d) => stage.arena(d)); // jeu d'arène : positions des personnages, 20 fois par seconde
+  socket.on('danceFx', (d) => stage.danceFx(d)); // battle de danse : un vote ou un encouragement
+  socket.on('intro', (m) => { if (started && view && view.slide && m && m.slideId === view.slide.id) stage.playIntro(); });
+  socket.on('media', (m) => {
+    if (!m) return;
+    if (m.cmd === 'stopall') return stage.media('stopall');
+    if (view && view.slide && m.slideId === view.slide.id) stage.media(m.cmd);
+  });
+
+  let lastSent = 0;
+  stage.onMediaState = (s) => {
+    const d = s.playing ? 0.12 : 1;
+    if (d !== duck) { duck = d; if (bgmWant && !bgm.paused) fadeTo(level(), d < 1 ? 500 : 1500); }
+    const now = Date.now();
+    if (now - lastSent < 500 && s.playing) return;
+    lastSent = now;
+    socket.emit('mediaState', Object.assign({ slideId: view && view.slide && view.slide.id }, s));
+  };
+  stage.onBlocked = () => toast('Cliquez une fois sur l’écran pour autoriser le son');
+
+  const gate = document.getElementById('gate');
+  function start() {
+    gate.remove();
+    started = true;
+    TR.sfx.unlock();
+    stage.introReady = true;
+    if (view) stage.set(view);
+    if (view) { if (view.sfx) TR.sfxOn = !!view.sfx.on; music(view.music); }
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+    // débloque l'audio
+    try { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = new A(); c.resume(); } } catch {}
+  }
+  gate.addEventListener('click', start);
+  gate.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
+
+  function cmd(c, extra) {
+    if (!canDrive) { toast('Pilotez la cérémonie depuis la régie'); return; }
+    socket.emit('admin', Object.assign({ cmd: c }, extra || {}));
+  }
+  const help = document.getElementById('help');
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('gate')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    let handled = true;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n', 'N'].includes(k)) cmd('next');
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) cmd('prev');
+    else if (k === 'p' || k === 'P' || k === 'k' || k === 'K') cmd('media', { action: 'toggle' });
+    else if (k === 'r' || k === 'R') cmd('media', { action: 'restart' });
+    else if (k === 'q' || k === 'Q') cmd('overlay', { key: 'qr' });
+    else if (k === 'b' || k === 'B' || k === '.' || k === 'w' || k === 'W') cmd('overlay', { key: 'black' });
+    else if (k === 'l' || k === 'L' || k === 'c' || k === 'C') cmd('overlay', { key: 'board' });
+    else if (k === '+') cmd('addTime', { seconds: 10 });
+    else if (k === 'f' || k === 'F' || k === 'F5') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+    } else if (k === 'm' || k === 'M') cmd('music', { action: 'toggle' });
+    else if (k === 'h' || k === 'H' || k === '?') help.classList.toggle('on');
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  // curseur masqué quand la souris ne bouge pas
+  let idleT;
+  document.addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2000); });
+})();
+</script>
+</body>
+</html>

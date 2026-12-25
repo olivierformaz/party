@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Tapis Rouge — soirées participatives</title>
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(var(--lueur-rgb), .10), transparent 70%), var(--fond); color: var(--ivoire); font: 400 16px/1.5 var(--f-texte); -webkit-font-smoothing: antialiased; }
+  a { color: var(--or); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
+
+  .top { display: flex; align-items: center; gap: 16px; padding: 18px clamp(16px, 4vw, 48px); border-bottom: 1px solid rgba(var(--or-rgb), .16); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--or-clair); font: 700 22px/1 var(--f-titre); letter-spacing: .08em; }
+  .brand img { width: 34px; height: 34px; }
+  .top .sp { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px 8px; border-radius: 10px; border: 1px solid rgba(var(--or-rgb), .4); background: transparent; color: var(--ivoire); font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--or); }
+  .btn.gold { background: var(--or-degrade); color: var(--sur-or); border-color: transparent; }
+  .btn.danger { color: #ff9aa2; border-color: rgba(255, 154, 162, .4); }
+  .btn.small { min-height: 36px; padding: 7px 12px 5px; font-size: 14px; }
+
+  main { padding: clamp(20px, 4vw, 48px); max-width: 1320px; margin: 0 auto; }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; margin-bottom: 28px; }
+  .intro h1 { margin: 0; font: 700 clamp(30px, 4.4vw, 48px)/1.05 var(--f-titre); color: var(--or-clair); letter-spacing: .02em; }
+  .intro p { margin: 0; color: var(--fume); max-width: 60ch; }
+  .intro .sp { flex: 1; }
+
+  /* chaque soirée : une affiche à ses propres couleurs */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .poster { position: relative; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--p-fond); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+  .poster .scene { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 18px 54px; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse 60% 70% at 50% -10%, color-mix(in srgb, var(--p-or) 22%, transparent), transparent 70%), radial-gradient(ellipse 80% 45% at 50% 115%, color-mix(in srgb, var(--p-rid) 45%, transparent), transparent 70%), var(--p-fond); }
+  .poster .scene::before, .poster .scene::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34px;
+    background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--p-rid) 40%, #000) 0 6px, var(--p-rid) 6px 11px, color-mix(in srgb, var(--p-rid) 70%, #fff) 11px 13px, color-mix(in srgb, var(--p-rid) 60%, #000) 13px 17px); }
+  .poster .scene::before { left: 0; box-shadow: 6px 0 16px rgba(0, 0, 0, .6); }
+  .poster .scene::after { right: 0; box-shadow: -6px 0 16px rgba(0, 0, 0, .6); }
+  .poster.no-curtain .scene::before, .poster.no-curtain .scene::after { display: none; }
+  .poster .icon { position: absolute; top: 10px; right: 46px; font-size: 22px; opacity: .9; }
+  .poster .t { margin: 0; font: 700 clamp(24px, 2.6vw, 30px)/1.12 var(--p-f); color: var(--p-or); text-wrap: balance; overflow-wrap: anywhere; }
+  .poster .d { margin: 6px 0 0; font-size: 15px; color: var(--p-txt); opacity: .85; }
+  .poster .info { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 14px 16px 6px; font-size: 14px; color: color-mix(in srgb, var(--p-txt) 70%, transparent); }
+  .poster .info b { color: var(--p-txt); font-weight: 600; }
+  .poster .addr { padding: 0 16px; font-size: 14px; color: color-mix(in srgb, var(--p-txt) 60%, transparent); overflow-wrap: anywhere; }
+  .poster .acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 16px; margin-top: auto; }
+  .poster .acts .btn { color: var(--p-txt); border-color: color-mix(in srgb, var(--p-or) 45%, transparent); }
+  .poster .acts .btn.main { background: var(--p-or); color: var(--p-sur); border-color: transparent; }
+  .poster .acts .btn.danger { color: #ff9aa2; border-color: rgba(255, 154, 162, .35); }
+  .poster .badge { position: absolute; top: 10px; left: 46px; padding: 3px 9px 2px; border-radius: 99px; background: rgba(0, 0, 0, .55); font-size: 12.5px; font-weight: 600; }
+
+  .empty { padding: 48px 24px; text-align: center; border: 1px dashed rgba(var(--or-rgb), .35); border-radius: 16px; color: var(--fume); }
+  .empty h2 { margin: 0 0 8px; font: 700 26px/1.2 var(--f-titre); color: var(--or-clair); }
+
+  /* fenêtres */
+  dialog { width: min(760px, 94vw); max-height: 92dvh; padding: 0; border: 1px solid rgba(var(--or-rgb), .35); border-radius: 18px; background: var(--panel); color: var(--ivoire); box-shadow: 0 30px 90px rgba(0, 0, 0, .8); }
+  dialog::backdrop { background: rgba(0, 0, 0, .72); }
+  dialog form { display: grid; gap: 16px; padding: 24px clamp(18px, 3vw, 30px) 26px; }
+  dialog h2 { margin: 0; font: 700 26px/1.2 var(--f-titre); color: var(--or-clair); }
+  dialog p.lead { margin: -6px 0 0; color: var(--fume); }
+  .f { display: grid; gap: 6px; }
+  .f > span { font-weight: 600; font-size: 14px; color: var(--or-clair); }
+  .f small { color: var(--fume); font-size: 13.5px; }
+  .f input:not([type=checkbox]), .f select { width: 100%; min-height: 44px; padding: 10px 12px 8px; border-radius: 10px; border: 1px solid rgba(var(--or-rgb), .35); background: var(--champ); }
+  .f input:focus, .f select:focus { border-color: var(--or); outline: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+  .addr-row { display: flex; align-items: center; gap: 6px; }
+  .addr-row span { color: var(--fume); white-space: nowrap; font-size: 14px; }
+  .addr-msg { min-height: 1.3em; }
+  .addr-msg.bad { color: #ff9aa2; }
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 620px) { .presets { grid-template-columns: repeat(2, 1fr); } }
+  .pr { display: grid; gap: 2px; padding: 0 0 10px; border-radius: 12px; border: 2px solid transparent; background: var(--champ); cursor: pointer; text-align: center; overflow: hidden; }
+  .pr .sw { display: grid; place-items: center; height: 64px; background: var(--p-fond); border-bottom: 6px solid var(--p-rid); font: 700 26px/1 var(--p-f); color: var(--p-or); }
+  .pr b { font-size: 14.5px; margin-top: 6px; }
+  .pr small { font-size: 12.5px; color: var(--fume); padding: 0 6px; line-height: 1.3; }
+  .pr[aria-checked=true] { border-color: var(--or); }
+  .check { display: flex; gap: 10px; align-items: flex-start; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--or); }
+  .err { min-height: 1.3em; margin: 0; color: #ff9aa2; }
+  .acts-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+  footer { padding: 30px clamp(16px, 4vw, 48px); color: var(--fume); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; padding: 12px 18px; border-radius: 12px; background: var(--panel-2); border: 1px solid rgba(var(--or-rgb), .4); transition: .25s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .warn { margin: 0 0 20px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 154, 162, .45); background: rgba(110, 16, 25, .35); }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/icone.svg" alt=""><span>Tapis Rouge</span></a>
+  <span class="sp"></span>
+  <button class="btn small" id="b-owner-pw" type="button" hidden>Mot de passe principal</button>
+  <button class="btn small" id="b-login" type="button">Gérer les soirées</button>
+  <button class="btn small" id="b-logout" type="button" hidden>Se déconnecter</button>
+</header>
+<main>
+  <p class="warn" id="w-pass" hidden></p>
+  <div class="intro">
+    <div>
+      <h1 id="h-title">Soirées</h1>
+      <p id="h-text">Choisissez votre soirée : avec votre téléphone pour participer, ou avec son mot de passe pour la préparer et l’animer.</p>
+    </div>
+    <span class="sp"></span>
+    <button class="btn gold" id="b-new" type="button" hidden>Nouvelle soirée</button>
+  </div>
+  <div class="grid" id="list" aria-live="polite"></div>
+</main>
+<footer><span id="f-version">Tapis Rouge</span><a href="/aide" target="_blank" rel="noopener">Mode d’emploi</a></footer>
+
+<!-- connexion au mot de passe principal -->
+<dialog id="d-login">
+  <form method="dialog" id="f-login">
+    <h2>Gérer les soirées</h2>
+    <p class="lead">Le mot de passe principal permet de créer, copier et supprimer des soirées, et ouvre toutes les régies.</p>
+    <label class="f"><span>Mot de passe principal</span><input type="password" id="i-login" autocomplete="current-password" required></label>
+    <p class="err" id="e-login" role="alert"></p>
+    <div class="acts-row"><button class="btn" value="cancel" formnovalidate type="submit">Annuler</button><button class="btn gold" id="b-login-ok" value="ok" type="submit">Entrer</button></div>
+  </form>
+</dialog>
+
+<!-- nouvelle soirée -->
+<dialog id="d-new">
+  <form method="dialog" id="f-new">
+    <h2>Nouvelle soirée</h2>
+    <div class="two">
+      <label class="f"><span>Titre</span><input id="n-title" maxlength="120" required placeholder="Les 40 ans de Julie"></label>
+      <label class="f"><span>Date (facultatif)</span><input id="n-date" maxlength="40" placeholder="samedi 14 mars"></label>
+    </div>
+    <label class="f"><span>Adresse</span>
+      <div class="addr-row"><span id="n-root"></span><input id="n-slug" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="les-40-ans-de-julie"></div>
+      <small class="addr-msg" id="n-slug-msg">Celle que les téléphones ouvrent (le code QR y mène). Courte, c’est plus facile à taper.</small>
+    </label>
+    <div class="f"><span>Modèle</span><div class="presets" id="n-presets" role="radiogroup" aria-label="Modèle"></div><small>Couleurs, polices, décor, noms d’équipes et emblèmes. Tout se retouche ensuite dans la régie (« Apparence »).</small></div>
+    <div class="two">
+      <label class="f"><span>Point de départ</span><select id="n-from"></select></label>
+      <label class="f"><span>Mot de passe de la soirée</span><input type="password" id="n-pw" maxlength="80" autocomplete="new-password" placeholder="Pour la prêter à quelqu’un"><small>Facultatif : sans lui, seul le mot de passe principal ouvre cette soirée.</small></label>
+    </div>
+    <label class="check"><input type="checkbox" id="n-shown" checked><span><b>Afficher sur la page d’accueil</b><br><small>Décochée, on la rejoint seulement par son adresse.</small></span></label>
+    <p class="err" id="e-new" role="alert"></p>
+    <div class="acts-row"><button class="btn" value="cancel" formnovalidate type="submit">Annuler</button><button class="btn gold" value="ok" type="submit">Créer et ouvrir la régie</button></div>
+  </form>
+</dialog>
+
+<!-- mot de passe principal -->
+<dialog id="d-pw">
+  <form method="dialog" id="f-pw">
+    <h2>Mot de passe principal</h2>
+    <p class="lead" id="pw-lead">Choisissez le mot de passe qui ouvre l’accueil et toutes les régies. Les mots de passe des soirées ne changent pas.</p>
+    <label class="f"><span>Nouveau mot de passe</span><input type="password" id="i-pw" minlength="6" maxlength="80" autocomplete="new-password" required></label>
+    <label class="f"><span>Encore une fois</span><input type="password" id="i-pw2" minlength="6" maxlength="80" autocomplete="new-password" required></label>
+    <p class="err" id="e-pw" role="alert"></p>
+    <div class="acts-row"><button class="btn" value="cancel" formnovalidate type="submit">Annuler</button><button class="btn gold" value="ok" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<!-- confirmation -->
+<dialog id="d-confirm">
+  <form method="dialog">
+    <h2 id="c-title"></h2>
+    <p class="lead" id="c-text"></p>
+    <div class="acts-row"><button class="btn" value="cancel" type="submit">Annuler</button><button class="btn danger" id="c-ok" value="ok" type="submit">Supprimer</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/theme.js"></script>
+<script>
+(function () {
+  'use strict';
+  const T = TR.theme;
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch {} },
+  };
+  let token = store.get('tr-owner') || '';
+  let site = null, list = [], owner = false;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const api = (path, opts = {}) => fetch(path, Object.assign({}, opts, { headers: Object.assign({ 'x-owner-token': token, 'content-type': 'application/json' }, opts.headers || {}) }))
+    .then(async (r) => { let j = null; try { j = await r.json(); } catch {} return Object.assign({ status: r.status }, j || {}); })
+    .catch(() => ({ status: 0, error: 'Serveur injoignable' }));
+  let toastT;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+
+  // ------------------------------------------------ la liste
+  async function load() {
+    const r = await api('/api/diaporamas');
+    owner = !!r.owner;
+    list = r.list || [];
+    render();
+  }
+  function posterStyle(e) {
+    const th = T.normalize({ preset: e.preset, colors: { fond: e.fond, accent: e.accent, rideau: e.rideau, texte: e.texte }, fonts: { titre: e.font } });
+    const v = T.vars(th);
+    return `--p-fond:${th.colors.fond};--p-or:${th.colors.accent};--p-rid:${th.colors.rideau};--p-txt:${th.colors.texte};--p-sur:${v['--sur-or']};--p-f:${v['--f-titre']}`;
+  }
+  function render() {
+    $('b-login').hidden = owner;
+    $('b-logout').hidden = !owner || (site && site.local);
+    $('b-new').hidden = !owner;
+    $('b-owner-pw').hidden = !owner || !site || site.envPassword;
+    $('h-title').textContent = owner ? 'Vos soirées' : 'Soirées';
+    $('h-text').textContent = owner
+      ? 'Créez une soirée, choisissez son thème, puis préparez-la dans sa régie. Chaque soirée a son adresse, son mot de passe, ses participants et son photobooth.'
+      : 'Choisissez votre soirée : avec votre téléphone pour participer, ou avec son mot de passe pour la préparer et l’animer.';
+    $('w-pass').hidden = !(owner && site && site.online && !site.ownerSet);
+    $('w-pass').textContent = 'Le mot de passe principal est encore celui affiché dans le journal de l’hébergeur. Choisissez le vôtre : bouton « Mot de passe principal ».';
+    const box = $('list');
+    if (!list.length) {
+      box.innerHTML = owner
+        ? '<div class="empty"><h2>Aucune soirée pour l’instant</h2><p>Créez la première : un titre, un modèle, et c’est parti.</p><p><button class="btn gold" type="button" id="b-new2">Nouvelle soirée</button></p></div>'
+        : '<div class="empty"><h2>Aucune soirée à afficher</h2><p>Ouvrez l’adresse de votre soirée (le code QR y mène), ou connectez-vous pour gérer les soirées.</p></div>';
+      const b2 = $('b-new2'); if (b2) b2.addEventListener('click', openNew);
+      return;
+    }
+    box.innerHTML = list.map((e) => `
+      <article class="poster${e.rideauStyle === 'aucun' ? ' no-curtain' : ''}" style="${posterStyle(e)}">
+        <div class="scene">
+          ${e.hidden ? '<span class="badge">Masquée de l’accueil</span>' : ''}
+          <span class="icon" aria-hidden="true">${esc(e.icon)}</span>
+          <div><h2 class="t">${esc(e.title)}</h2>${e.date ? `<p class="d">${esc(e.date)}</p>` : ''}</div>
+        </div>
+        <div class="info"><span><b>${e.slides}</b> slide${e.slides > 1 ? 's' : ''}</span>${e.players ? `<span><b>${e.players}</b> participant${e.players > 1 ? 's' : ''}</span>` : ''}${e.photos ? `<span><b>${e.photos}</b> photo${e.photos > 1 ? 's' : ''}</span>` : ''}<span>${e.locked ? '🔒 mot de passe' : (owner ? 'sans mot de passe de soirée' : '')}</span></div>
+        <div class="addr">${esc(location.host)}/${esc(e.slug)}</div>
+        <div class="acts">
+          <a class="btn small main" href="/${encodeURIComponent(e.slug)}/regie">Préparer et animer</a>
+          <a class="btn small" href="/${encodeURIComponent(e.slug)}">Participer</a>
+          ${owner ? `<button class="btn small" type="button" data-copy="${esc(e.slug)}">Copier</button><button class="btn small danger" type="button" data-del="${esc(e.slug)}">Supprimer</button>` : ''}
+        </div>
+      </article>`).join('');
+    for (const b of box.querySelectorAll('[data-copy]')) b.addEventListener('click', () => openNew(b.dataset.copy));
+    for (const b of box.querySelectorAll('[data-del]')) b.addEventListener('click', () => del(b.dataset.del));
+  }
+
+  // ------------------------------------------------ mot de passe principal
+  $('b-login').addEventListener('click', () => { $('e-login').textContent = ''; $('i-login').value = ''; $('d-login').showModal(); });
+  $('f-login').addEventListener('submit', async (ev) => {
+    if (ev.submitter && ev.submitter.value === 'cancel') return;
+    ev.preventDefault();
+    $('e-login').textContent = 'Vérification…';
+    const r = await api('/api/site/login', { method: 'POST', body: JSON.stringify({ password: $('i-login').value }) });
+    if (!r.ok) { $('e-login').textContent = r.error || 'Mot de passe incorrect'; return; }
+    token = r.token; store.set('tr-owner', token);
+    $('d-login').close();
+    load();
+  });
+  $('b-logout').addEventListener('click', () => { token = ''; store.set('tr-owner', ''); load(); });
+  $('b-owner-pw').addEventListener('click', () => { $('e-pw').textContent = ''; $('i-pw').value = $('i-pw2').value = ''; $('d-pw').showModal(); });
+  $('f-pw').addEventListener('submit', async (ev) => {
+    if (ev.submitter && ev.submitter.value === 'cancel') return;
+    ev.preventDefault();
+    if ($('i-pw').value !== $('i-pw2').value) { $('e-pw').textContent = 'Les deux mots de passe sont différents'; return; }
+    const r = await api('/api/site/password', { method: 'POST', body: JSON.stringify({ password: $('i-pw').value }) });
+    if (!r.ok) { $('e-pw').textContent = r.error || 'Impossible d’enregistrer'; return; }
+    token = r.token; store.set('tr-owner', token);
+    site.ownerSet = true;
+    $('d-pw').close();
+    toast('Mot de passe principal enregistré');
+    render();
+  });
+
+  // ------------------------------------------------ nouvelle soirée
+  let preset = 'cinema', slugTouched = false, slugT = null;
+  function drawPresets() {
+    $('n-presets').innerHTML = T.PRESET_KEYS.map((k) => {
+      const p = T.PRESETS[k], v = T.vars({ preset: k });
+      return `<button type="button" class="pr" role="radio" aria-checked="${k === preset}" data-k="${k}" style="--p-fond:${p.colors.fond};--p-or:${p.colors.accent};--p-rid:${p.colors.rideau};--p-f:${v['--f-titre']}">
+        <span class="sw">${esc(p.icon)} Aa</span><b>${esc(p.label)}</b><small>${esc(p.desc)}</small></button>`;
+    }).join('');
+    for (const b of $('n-presets').querySelectorAll('.pr')) b.addEventListener('click', () => { preset = b.dataset.k; drawPresets(); });
+  }
+  function openNew(copyOf) {
+    $('e-new').textContent = '';
+    $('f-new').reset();
+    slugTouched = false;
+    $('n-root').textContent = location.host + '/';
+    const src = typeof copyOf === 'string' ? list.find((e) => e.slug === copyOf) : null;
+    preset = src ? src.preset : 'cinema';
+    $('n-from').innerHTML = '<option value="vierge">Vierge (un titre et le code QR)</option><option value="exemple">L’exemple (une cérémonie de cinéma complète)</option>'
+      + list.map((e) => `<option value="copie:${esc(e.slug)}">Copie de « ${esc(e.title)} »</option>`).join('');
+    if (src) { $('n-from').value = 'copie:' + src.slug; $('n-title').value = src.title + ' (copie)'; suggestSlug(); }
+    $('n-slug-msg').classList.remove('bad');
+    $('n-slug-msg').textContent = 'Celle que les téléphones ouvrent (le code QR y mène). Courte, c’est plus facile à taper.';
+    drawPresets();
+    $('d-new').showModal();
+    $('n-title').focus();
+  }
+  $('b-new').addEventListener('click', () => openNew());
+  function suggestSlug() {
+    if (slugTouched) return;
+    clearTimeout(slugT);
+    slugT = setTimeout(async () => { const r = await api('/api/adresse?titre=' + encodeURIComponent($('n-title').value)); if (!slugTouched && r.slug) $('n-slug').value = r.slug; }, 250);
+  }
+  $('n-title').addEventListener('input', suggestSlug);
+  $('n-slug').addEventListener('input', () => {
+    slugTouched = true;
+    const v = $('n-slug').value = $('n-slug').value.toLowerCase().replace(/\s+/g, '-');
+    clearTimeout(slugT);
+    slugT = setTimeout(async () => {
+      if (!v) { slugTouched = false; suggestSlug(); return; }
+      const r = await api('/api/adresse?a=' + encodeURIComponent(v));
+      $('n-slug-msg').classList.toggle('bad', !r.ok);
+      $('n-slug-msg').textContent = r.ok ? 'Libre : ' + location.host + '/' + v : 'Indisponible : 3 à 40 lettres minuscules, chiffres ou tirets, et pas déjà prise.';
+    }, 300);
+  });
+  $('f-new').addEventListener('submit', async (ev) => {
+    if (ev.submitter && ev.submitter.value === 'cancel') return;
+    ev.preventDefault();
+    $('e-new').textContent = 'Création…';
+    const from = $('n-from').value;
+    const body = { title: $('n-title').value, date: $('n-date').value, slug: $('n-slug').value, from, password: $('n-pw').value, hidden: !$('n-shown').checked };
+    // une copie garde le thème de l'original, sauf si on choisit un autre modèle
+    const src = from.startsWith('copie:') ? list.find((e) => 'copie:' + e.slug === from) : null;
+    if (!src || src.preset !== preset) body.theme = { preset };
+    const r = await api('/api/diaporamas', { method: 'POST', body: JSON.stringify(body) });
+    if (!r.ok) { $('e-new').textContent = r.error || 'Impossible de créer la soirée'; return; }
+    location.href = '/' + r.slug + '/regie';
+  });
+
+  // ------------------------------------------------ suppression
+  function del(slug) {
+    const e = list.find((x) => x.slug === slug);
+    if (!e) return;
+    $('c-title').textContent = 'Supprimer « ' + e.title + ' » ?';
+    $('c-text').textContent = 'Ses slides, ses médias, ses participants et ses ' + (e.photos || 0) + ' photos du photobooth partent à la corbeille du serveur (effacée après 30 jours). Son adresse ne fonctionnera plus.';
+    const d = $('d-confirm');
+    d.returnValue = '';
+    d.showModal();
+    d.addEventListener('close', async function once() {
+      d.removeEventListener('close', once);
+      if (d.returnValue !== 'ok') return;
+      const r = await api('/api/diaporamas/' + encodeURIComponent(slug), { method: 'DELETE' });
+      if (r.ok) { toast('Soirée supprimée'); load(); } else toast(r.error || 'Suppression impossible');
+    });
+  }
+
+  (async function init() {
+    site = await api('/api/site');
+    if (site.version) $('f-version').textContent = 'Tapis Rouge ' + site.version;
+    load();
+  })();
+})();
+</script>
+</body>
+</html>

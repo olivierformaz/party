@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/pb/icon-180.png">
+<title>Photos du photobooth</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<style>
+/* polices et couleurs : celles du thème de la soirée (le thème Cinéma garde les polices d'origine du photobooth) */
+:root{--pb-ui:"Barlow Condensed",system-ui,sans-serif;--pb-titre:Limelight,Georgia,serif}
+html:not(.th-cinema){--pb-ui:var(--f-texte);--pb-titre:var(--f-titre)}
+:root{--bg:var(--fond);--line:rgba(var(--or-rgb),.25);--gold:var(--or);--cream:var(--ivoire);--muted:var(--fume);--red:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:500 18px/1.45 var(--pb-ui)}
+a{color:var(--gold)}
+button,a.btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(var(--or-rgb),.4);background:var(--panel-2);color:var(--cream);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main,a.btn.main{background:var(--gold);color:var(--sur-or);border-color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:linear-gradient(90deg,var(--velours),var(--velours-vif) 50%,var(--velours));border-bottom:4px solid var(--gold);padding:22px 16px}
+header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font:400 clamp(30px,5vw,48px)/1.05 var(--pb-titre);color:var(--gold)}
+#total{font-size:22px;font-weight:600}
+
+section{max-width:1240px;margin:0 auto;padding:22px 16px}
+h2{margin:0 0 12px;font-size:24px;font-weight:700}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.card b{font-size:21px}
+.card p{margin:0;color:var(--muted)}
+code{display:block;padding:10px 12px;border-radius:8px;background:var(--champ);border:1px solid rgba(var(--or-rgb),.2);font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid}
+figure img{width:100%;aspect-ratio:1920/1320;object-fit:contain;display:block;background:var(--champ)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px}
+figcaption>span:first-child{color:var(--muted)}
+figcaption .row{gap:6px}
+.del.armed{background:var(--red);border-color:var(--red);color:#1a0705}
+.empty{color:var(--muted);padding:24px;border:2px dashed var(--line);border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<header><div><h1>Photos du photobooth</h1><span id="total">…</span></div></header>
+
+<section>
+  <h2>Liens de la soirée</h2>
+  <div class="links" id="links"></div>
+</section>
+
+<section>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0">Photos (les plus récentes d'abord)</h2>
+    <a class="btn main" id="zip" href="#">Tout télécharger (.zip)</a>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<script src="/assets/theme.js"></script>
+<script src="/pb/common.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let code = '', photos = [];
+
+  const time = (ts) => new Date(ts).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' });
+
+  function renderLinks() {
+    const base = location.origin + PB.BASE;
+    const items = [
+      { t: 'Cabine photo (iPad)', d: "À ouvrir dans Safari sur l'iPad, avec le mot de passe de la soirée (demandé une seule fois).", url: `${base}/cabine` },
+      { t: 'Mur de photos plein écran', d: 'Pour afficher le mur seul sur un deuxième écran. Pendant la soirée, les slides Entracte et Titre l’affichent aussi (case « Mur de photos »).', url: `${base}/mur` },
+    ];
+    $('links').innerHTML = items.map((it, i) => `
+      <div class="card">
+        <b>${PB.esc(it.t)}</b>
+        <p>${PB.esc(it.d)}</p>
+        <code id="v${i}">${PB.esc(it.url || it.snippet)}</code>
+        <div class="row">
+          <button type="button" data-copy="v${i}">Copier</button>
+          ${it.url ? `<a class="btn" href="${PB.esc(it.url)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}
+        </div>
+      </div>`).join('');
+  }
+  $('links').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    try {
+      await navigator.clipboard.writeText($(b.dataset.copy).textContent);
+      b.textContent = 'Copié !';
+    } catch (err) {
+      const r = document.createRange(); r.selectNodeContents($(b.dataset.copy));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Sélectionné : Cmd/Ctrl + C';
+    }
+    setTimeout(() => { b.textContent = 'Copier'; }, 2000);
+  });
+
+  function render() {
+    const n = photos.length;
+    $('total').textContent = `${n} photo${n > 1 ? 's' : ''}`;
+    if (!n) { $('grid').innerHTML = '<p class="empty">Aucune photo pour l’instant.</p>'; return; }
+    $('grid').innerHTML = photos.slice().reverse().map((p) => `
+      <figure data-id="${PB.esc(p.id)}">
+        <a href="${PB.esc(p.url)}" target="_blank" rel="noopener"><img src="${PB.esc(p.url)}" alt="Photo ${p.n}" loading="lazy"></a>
+        <figcaption><span>${time(p.ts)}</span><span class="row"><button type="button" class="prt">Imprimer</button><button type="button" class="del">Supprimer</button></span></figcaption>
+      </figure>`).join('');
+  }
+
+  // Impression d'une photo depuis l'admin (ordinateur ou téléphone relié à une imprimante)
+  $('grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.prt');
+    if (!b) return;
+    const img = b.closest('figure').querySelector('img');
+    if (img.complete && img.naturalWidth) PB.printPhoto(img, img.naturalWidth, img.naturalHeight, 'photobooth-10x15.jpg');
+    else window.open(img.src, '_blank', 'noopener');
+  });
+
+  // Suppression en deux temps : un premier appui arme le bouton, le second confirme
+  $('grid').addEventListener('click', async (e) => {
+    const b = e.target.closest('.del');
+    if (!b) return;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'Confirmer';
+      setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Supprimer'; } }, 4000);
+      return;
+    }
+    const id = b.closest('figure').dataset.id;
+    b.disabled = true; b.textContent = 'Suppression…';
+    const r = await fetch(PB.BASE + '/api/pb/photos/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-code': code } }).catch(() => null);
+    if (!r || !r.ok) { b.disabled = false; b.classList.remove('armed'); b.textContent = 'Échec, réessayer'; return; }
+    photos = photos.filter((p) => p.id !== id);
+    render();
+  });
+
+  async function load() {
+    const r = await fetch(PB.BASE + '/api/pb/photos', { headers: { 'x-code': code }, cache: 'no-store' }).catch(() => null);
+    if (r && r.status === 401) { code = await PB.gate('Saisissez le mot de passe de la soirée.'); return load(); }
+    if (!r || !r.ok) return;
+    photos = (await r.json()).photos;
+    render();
+  }
+
+  (async () => {
+    code = await PB.ensureCode();
+    $('zip').href = PB.BASE + '/api/pb/zip?code=' + encodeURIComponent(code);
+    renderLinks();
+    await load();
+    const es = new EventSource(PB.BASE + '/api/pb/stream?code=' + encodeURIComponent(code));
+    es.addEventListener('photo', () => load());
+    es.addEventListener('remove', () => load());
+  })();
+}
+</script>
+</body>
+</html>

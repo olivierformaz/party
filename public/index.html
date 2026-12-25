@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Rejoindre la soirée</title>
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<link rel="stylesheet" href="/assets/player.css">
+</head>
+<body>
+<main id="app">
+  <section class="screen" id="s-loading">
+    <div class="loader"><span></span><span></span><span></span></div>
+    <p class="muted">Connexion…</p>
+  </section>
+
+  <section class="screen" id="s-join" hidden>
+    <div class="marquee">
+      <p class="welcome">Bienvenue à</p>
+      <h1 class="event gold-text" id="j-title">la soirée</h1>
+    </div>
+    <form id="j-form" autocomplete="off">
+      <label for="j-name" id="j-name-lbl">Votre nom de star</label>
+      <input id="j-name" name="name" maxlength="20" required enterkeyhint="go">
+      <p class="j-back">Déjà inscrit, mais déconnecté ou sur un autre téléphone ? Retapez le même nom : vous retrouverez vos points et votre équipe.</p>
+      <fieldset>
+        <legend>Votre emblème</legend>
+        <div class="avatars" id="j-avatars"></div>
+      </fieldset>
+      <p class="error" id="j-error" role="alert"></p>
+      <button class="btn-gold" type="submit" id="j-go">Entrer dans la salle</button>
+    </form>
+  </section>
+
+  <section class="screen" id="s-main" hidden>
+    <header class="bar">
+      <div class="who"><span id="m-av"></span><div class="who-txt"><b id="m-name"></b><small id="m-team" hidden></small></div></div>
+      <div class="score"><b id="m-score">0</b><span>pts</span></div>
+    </header>
+    <div class="timebar" id="m-timebar"><i></i></div>
+    <div class="body" id="m-body"></div>
+  </section>
+</main>
+<div class="offline" id="offline">Reconnexion…</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/assets/theme.js"></script>
+<script src="/assets/stage.js"></script>
+<script src="/assets/player.js"></script>
+</body>
+</html>

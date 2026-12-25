@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mise en ligne — Tapis Rouge</title>
+<style>
+  :root { --or: #d4af5a; --or-clair: #f5e3a8; --ivoire: #f4ecda; --fume: #a89f8e; }
+  html { background: #0d0b09; }
+  body { margin: 0; color: var(--ivoire); font: 400 17px/1.65 'Century Gothic', 'Futura', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding: 56px 24px 40px; text-align: center; border-bottom: 1px solid rgba(212,175,90,.3); background: radial-gradient(ellipse 60% 120% at 50% -20%, rgba(255,236,190,.14), transparent 70%), #000; }
+  h1 { margin: 0; font: 700 clamp(32px, 6vw, 52px)/1.05 Georgia, 'Times New Roman', serif; color: var(--or-clair); letter-spacing: .02em; }
+  header p { margin: 14px auto 0; max-width: 640px; font: italic 400 20px/1.45 Georgia, serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 10px 24px 90px; }
+  h2 { margin: 52px 0 8px; font: 700 25px/1.25 Georgia, serif; color: var(--or-clair); display: flex; gap: 14px; align-items: baseline; }
+  h2 .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 17px/1 Georgia, serif; color: #1c1204; background: var(--or); }
+  h3 { margin: 28px 0 4px; font-size: 18px; color: var(--or); }
+  p, li { max-width: 70ch; }
+  li { margin: 6px 0; }
+  a { color: var(--or-clair); }
+  code { font: 600 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--or-clair); background: #17130d; padding: 2px 7px; border-radius: 5px; border: 1px solid rgba(212,175,90,.25); overflow-wrap: anywhere; }
+  .note { margin: 18px 0; padding: 14px 18px; border-left: 3px solid var(--or); background: #15110c; border-radius: 0 10px 10px 0; }
+  .note.warn { border-color: #c03040; }
+  .summary { margin: 30px 0 0; padding: 18px 22px; border: 1px solid rgba(212,175,90,.3); border-radius: 12px; background: #120f0b; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid rgba(212,175,90,.2); }
+  th { color: var(--or); font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  footer { text-align: center; color: var(--fume); font-size: 14px; padding: 30px; border-top: 1px solid rgba(212,175,90,.2); }
+  @media (max-width: 640px) { td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mise en ligne</h1>
+  <p>Mettre Tapis Rouge sur Internet, à une adresse fixe : vos soirées se préparent à plusieurs, chacun depuis son navigateur, et les invités rejoignent depuis n’importe quel réseau.</p>
+</header>
+<main>
+<div class="summary">
+  <p><b>Trois façons de faire tourner l’application :</b></p>
+  <table>
+    <tr><th>Où</th><th>Coût</th><th>Pour qui</th></tr>
+    <tr><td>Infomaniak</td><td>Compris dans un « Hébergement Web » (un site Node.js inclus)</td><td>Une adresse fixe à vous, par exemple <code>soirees.votredomaine.ch</code>. C’est la solution décrite ci-dessous.</td></tr>
+    <tr><td>Railway</td><td>Environ 5 $ par mois après l’essai</td><td>Si vous n’avez pas d’hébergement. Voir la fin de ce guide.</td></tr>
+    <tr><td>Votre ordinateur</td><td>Gratuit</td><td>Le soir même, sans hébergement : double-clic sur <code>DEMARRER-Windows</code> ou <code>DEMARRER-Mac</code>. L’ordinateur doit rester allumé ; on prépare sur cet ordinateur.</td></tr>
+  </table>
+</div>
+
+<h2><span class="n">1</span> Le code sur GitHub</h2>
+<p>Le code de l’application vit dans un dépôt GitHub. Infomaniak va le chercher là, et le récupère à chaque mise à jour.</p>
+<ul>
+  <li>Le dépôt doit être <b>public</b> pour qu’Infomaniak puisse le lire sans configuration. Il ne contient que le code : <b>aucune donnée</b> de vos soirées (slides, photos, mots de passe) n’y est jamais envoyée.</li>
+  <li>Notez son adresse, par exemple <code>https://github.com/votre-nom/tapis-rouge</code>.</li>
+</ul>
+
+<h2><span class="n">2</span> Un site Node.js chez Infomaniak</h2>
+<ol>
+  <li>Dans le <a href="https://manager.infomaniak.com" target="_blank" rel="noopener">Manager Infomaniak</a>, ouvrez votre <b>Hébergement Web</b>, puis <b>Ajouter</b> un site.</li>
+  <li>Choisissez <b>un projet avec technologies avancées</b>, puis <b>Node.js</b>, avec la version <b>LTS</b> proposée (22 ou plus récente).</li>
+  <li>Méthode d’installation : <b>personnalisée</b>, en important le code depuis le dépôt Git (l’adresse GitHub de l’étape 1).</li>
+  <li>Domaine : prenez un <b>sous-domaine</b> de votre domaine actuel, par exemple <code>soirees.votredomaine.ch</code>. Pas besoin d’acheter un nouveau nom de domaine.</li>
+</ol>
+<div class="note">Les noms exacts des boutons peuvent varier légèrement selon la version du Manager ; Infomaniak les décrit dans sa page d’aide « Créer un site Node.js ».</div>
+
+<h2><span class="n">3</span> Les réglages Node.js</h2>
+<p>Dans la gestion du site, <b>Gérer les paramètres avancés</b>, onglet <b>Node.js</b> :</p>
+<table>
+  <tr><th>Réglage</th><th>Valeur</th></tr>
+  <tr><td>Dossier d’exécution</td><td><code>./</code></td></tr>
+  <tr><td>Commande de construction</td><td><code>npm install --omit=dev</code></td></tr>
+  <tr><td>Commande de lancement</td><td><code>node server.js --en-ligne</code></td></tr>
+  <tr><td>Port d’écoute</td><td>Laissez celui que propose Infomaniak : l’application le lit toute seule.</td></tr>
+</table>
+<p>Activez aussi le <b>certificat SSL</b> (Let’s Encrypt, gratuit) pour le sous-domaine : l’adresse doit commencer par <code>https://</code>, sinon l’iPad refuse d’ouvrir son appareil photo pour le photobooth.</p>
+<p>Puis <b>démarrez</b> l’application depuis son tableau de bord.</p>
+
+<h2><span class="n">4</span> Le mot de passe principal</h2>
+<ol>
+  <li>Dans le tableau de bord du site, ouvrez les <b>logs</b> (journal d’exécution). Une ligne indique : <code>Mot de passe principal (provisoire) : …</code></li>
+  <li>Ouvrez votre adresse (<code>https://soirees.votredomaine.ch</code>), cliquez sur <b>Gérer les soirées</b> et tapez ce mot de passe provisoire.</li>
+  <li>Cliquez sur <b>Mot de passe principal</b> et choisissez le vôtre (au moins 6 caractères). Le provisoire ne marche plus ensuite.</li>
+</ol>
+<p>Ce mot de passe ouvre l’accueil (créer, copier, supprimer des soirées) et toutes les régies. Pour prêter l’application, créez la soirée de votre ami avec <b>son propre mot de passe</b> : il n’ouvrira que celle-là.</p>
+
+<h2><span class="n">5</span> Créer une soirée</h2>
+<p>« Nouvelle soirée » : un titre, une adresse courte, un modèle de thème, un mot de passe. La régie s’ouvre ; le bouton <b>« La soirée »</b> donne toutes les adresses (téléphones, écran de projection, photobooth) à copier. Le mode d’emploi complet est sur <code>/aide</code>.</p>
+
+<h2><span class="n">6</span> Reprendre une soirée de l’ancienne version</h2>
+<ol>
+  <li>Dans la régie de l’ancienne version (Railway par exemple), cliquez sur <b>Exporter</b> : un fichier .json se télécharge (les slides, sans les médias).</li>
+  <li>Sur le nouveau site, créez une soirée « Vierge », puis dans sa régie : <b>Importer</b> ce fichier.</li>
+  <li>Renvoyez les vidéos, sons et images dans les slides qui en ont besoin (« Choisir un fichier »).</li>
+</ol>
+
+<h2><span class="n">7</span> Mettre à jour l’application</h2>
+<p>Quand une nouvelle version est sur GitHub : dans le tableau de bord du site, relancez le déploiement (la commande de construction récupère le code), puis <b>redémarrez</b> l’application. Si Infomaniak ne reprend pas le code tout seul, remplacez la commande de construction par <code>git pull &amp;&amp; npm install --omit=dev</code>.</p>
+<div class="note">Vos soirées sont dans le dossier <code>data</code> du site. GitHub n’y touche pas : une mise à jour ne les efface pas. Ne supprimez pas ce dossier.</div>
+
+<h2><span class="n">8</span> Sauvegardes</h2>
+<p>Le dossier <code>data</code> contient tout : la configuration, puis un dossier par soirée (slides, thème, points, médias, photos du photobooth). Infomaniak sauvegarde les hébergements ; vous pouvez aussi copier ce dossier par SFTP de temps en temps. Les photos d’une soirée se téléchargent en une fois depuis <code>/votre-soiree/photos</code> (bouton « Tout télécharger »).</p>
+
+<h2><span class="n">9</span> Si quelque chose ne marche pas</h2>
+<h3>La page ne s’affiche pas</h3>
+<p>Regardez les logs : la ligne <code>Tapis Rouge … en ligne (port …)</code> doit apparaître. Sinon, vérifiez la commande de lancement et que la commande de construction s’est terminée sans erreur.</p>
+<h3>Les téléphones se connectent lentement</h3>
+<p>L’application utilise les WebSockets quand l’hébergement les laisse passer, sinon une connexion de secours un peu plus lente. Tout fonctionne dans les deux cas ; le jeu d’arène, très rapide, est le seul à préférer les WebSockets.</p>
+<h3>L’iPad n’ouvre pas l’appareil photo</h3>
+<p>L’adresse doit être en <code>https://</code> (certificat SSL du sous-domaine), et Safari doit avoir le droit d’utiliser l’appareil photo (Réglages → Safari → Appareil photo).</p>
+
+<h2><span class="n">+</span> Sur Railway (alternative)</h2>
+<ol>
+  <li>New Project → Deploy from GitHub repo → le dépôt de l’application.</li>
+  <li>Ajoutez un <b>volume</b> monté sur <code>/data</code> (sinon les soirées sont perdues à chaque redémarrage) ; la régie affiche un bandeau rouge s’il manque.</li>
+  <li>Variables : <code>ADMIN_PASSWORD</code> (le mot de passe principal, facultatif : sinon il est dans les logs et se change sur l’accueil).</li>
+  <li>Settings → Networking → Generate Domain.</li>
+</ol>
+</main>
+<footer>Tapis Rouge — soirées participatives</footer>
+</body>
+</html>

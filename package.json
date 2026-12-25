@@ -1,0 +1,21 @@
+{
+  "name": "tapis-rouge",
+  "version": "3.0.0",
+  "description": "Tapis Rouge — soirées participatives : plusieurs soirées, thèmes, régie, écran de projection, téléphones et photobooth",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "en-ligne": "node server.js --en-ligne"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cloudflared": "^0.7.3",
+    "qrcode-generator": "^2.0.4",
+    "socket.io": "^4.8.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

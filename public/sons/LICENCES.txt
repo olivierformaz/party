@@ -1,0 +1,23 @@
+Effets sonores de Tapis Rouge
+=============================
+
+Ces sons ont été composés et mixés pour l'application à partir d'enregistrements
+de vrais instruments (trompettes, cors, trombones, tuba, timbales, caisse claire,
+cymbales, grosse caisse, glockenspiel, triangle, cloches tubulaires, bloc de bois).
+
+Sources (toutes dans le domaine public, licence CC0 1.0 — aucune attribution exigée) :
+
+  - VSCO 2 Community Edition — Versilian Studios
+    https://github.com/sgossner/VSCO-2-CE  (CC0 1.0)
+  - Versilian Community Sample Library (VCSL) — Versilian Studios
+    https://github.com/sgossner/VCSL  (CC0 1.0)
+
+Les fichiers de ce dossier (envelope.mp3, victory.mp3, tada.mp3, correct.mp3, clap.mp3, beep.mp3,
+pop.mp3, roll.mp3, tick.mp3, whoosh.mp3, chime.mp3, drumroll.mp3) sont eux aussi
+placés sous licence CC0 1.0 : vous pouvez les réutiliser librement.
+
+Chaque son peut être remplacé par votre propre fichier depuis la régie
+(« Sons, musique et animations »).
+
+Ajout (version 1.7) : clap.mp3 (claquement d'un « slapstick », VCSL, CC0) et
+beep.mp3 (bip de 1 000 Hz d'amorce de film, généré).

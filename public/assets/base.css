@@ -1,0 +1,78 @@
+/* Tapis Rouge — fondations communes (polices, couleurs) */
+@font-face { font-family: 'Cinzel'; src: url('/fonts/cinzel-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Cinzel'; src: url('/fonts/cinzel-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Cinzel'; src: url('/fonts/cinzel-latin-900-normal.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url('/fonts/josefin-sans-latin-300-normal.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url('/fonts/josefin-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url('/fonts/josefin-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url('/fonts/josefin-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/fonts/playfair-display-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/fonts/playfair-display-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/fonts/playfair-display-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  /* valeurs du thème « Cinéma » ; chaque page reçoit celles de sa soirée (assets/theme.js) */
+  --fond: #000000;
+  --noir: #000000;
+  --scene: #0c0a08;
+  --scene-rgb: 12,10,8;
+  --fond-rgb: 0,0,0;
+  --velours: #5b0e16;
+  --velours-vif: #8e1622;
+  --velours-vif-rgb: 142,22,34;
+  --or: #d4af5a;
+  --or-rgb: 212,175,90;
+  --or-clair: #f6dea7;
+  --or-sombre: #8b6c24;
+  --or-1: #fff3d6;
+  --or-2: #8b6c24;
+  --or-3: #eacb85;
+  --ivoire: #f4ecda;
+  --ivoire-rgb: 244,236,218;
+  --fume: #a89f8e;
+  --lueur-rgb: 255,235,189;
+  --or-degrade: linear-gradient(180deg, #ffeec7 0%, #e8c473 36%, #b08930 52%, #e6c57a 70%, #ffebbd 100%);
+  --sur-or: #1a1208;
+  --rideau-1: #220508;
+  --rideau-2: #4e0c13;
+  --rideau-3: #7d131e;
+  --rideau-4: #9c323d;
+  --rideau-5: #6b111a;
+  --rideau-6: #33080c;
+  --panel-0: #0b0907;
+  --panel: #151310;
+  --panel-2: #1d1b18;
+  --champ: #0a0907;
+  --or-fonce: #312916;
+  --velours-fonce: #2b070a;
+  --f-titre: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --f-voix: 'Playfair Display', Georgia, serif;
+  --f-texte: 'Josefin Sans', 'Futura', 'Century Gothic', system-ui, sans-serif;
+
+  --rubis: #a8172b;
+  --saphir: #1e4e9e;
+  --emeraude: #18784e;
+  --ambre: #c8901e;
+  --amethyste: #6b3d9e;
+  --sarcelle: #137784;
+}
+
+.gold-text {
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.c-0 { --c: var(--rubis); --c-txt: var(--ivoire); }
+.c-1 { --c: var(--saphir); --c-txt: var(--ivoire); }
+.c-2 { --c: var(--emeraude); --c-txt: var(--ivoire); }
+.c-3 { --c: #a87410; --c-txt: var(--ivoire); } /* ambre un peu plus foncé : texte et symbole blancs lisibles */
+.c-4 { --c: var(--amethyste); --c-txt: var(--ivoire); }
+.c-5 { --c: var(--sarcelle); --c-txt: var(--ivoire); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* couleurs des équipes formées */
+.sq-0 { --tc: var(--rubis); } .sq-1 { --tc: var(--saphir); } .sq-2 { --tc: var(--emeraude); } .sq-3 { --tc: var(--ambre); }
+.sq-4 { --tc: var(--amethyste); } .sq-5 { --tc: var(--sarcelle); } .sq-6 { --tc: #c2502b; } .sq-7 { --tc: #a3326b; }
+.sq-8 { --tc: #4f6b2a; } .sq-9 { --tc: #3f5f8f; } .sq-10 { --tc: #8a6a2c; } .sq-11 { --tc: #6c6f78; }

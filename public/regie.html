@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Régie — Tapis Rouge</title>
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/polices.css">
+<link rel="stylesheet" href="/assets/stage.css">
+<link rel="stylesheet" href="/assets/decors.css">
+<link rel="stylesheet" href="/assets/anim.css">
+<link rel="stylesheet" href="/assets/regie.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" title="Toutes les soirées"><img src="/assets/icone.svg" alt=""><span>Tapis Rouge</span></a>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="prep" aria-selected="true">Préparer</button>
+    <button role="tab" data-tab="live" aria-selected="false">Animer</button>
+  </nav>
+  <div class="status">
+    <span class="team" id="st-team" hidden></span>
+    <span class="pill" id="st-players" title="Participants connectés / inscrits">0 connecté</span>
+    <span class="pill" id="st-net">Réseau…</span>
+    <a class="btn ghost" id="btn-help" href="/aide" target="_blank" rel="noopener">Mode d’emploi</a>
+    <button class="btn gold" id="btn-screen" type="button">Ouvrir l’écran de projection</button>
+  </div>
+</header>
+
+<div class="banner" id="warn-storage" hidden>Attention : aucun volume n’est attaché sur Railway. Les slides et les fichiers envoyés seront perdus au prochain redémarrage. Suivez l’étape « Volume » du guide de mise en ligne.</div>
+<main>
+  <!-- ======================= PRÉPARER ======================= -->
+  <section class="tab" id="tab-prep">
+    <aside class="list-pane">
+      <label class="pres-title">
+        <span>Titre de la soirée</span>
+        <input id="pres-title" maxlength="120">
+      </label>
+      <div class="panel-btns">
+        <button class="settings-btn" id="btn-theme" type="button"><span aria-hidden="true">🎨</span> Apparence</button>
+        <button class="settings-btn" id="btn-soiree" type="button"><span aria-hidden="true">⚙</span> La soirée</button>
+      </div>
+      <button class="settings-btn" id="btn-settings" type="button"><span aria-hidden="true">♫</span> Sons, musique et animations</button>
+      <ol class="slides" id="slides"></ol>
+      <div class="add-wrap">
+        <button class="btn gold block" id="btn-add" type="button" aria-expanded="false">Ajouter une slide</button>
+        <div class="add-menu" id="add-menu" hidden></div>
+      </div>
+      <div class="list-tools">
+        <a class="link" id="btn-export" href="/api/export" download>Exporter</a>
+        <label class="link">Importer<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+        <span class="save-state" id="save-state">Enregistré</span>
+        <span class="app-version" id="app-version"></span>
+      </div>
+    </aside>
+
+    <section class="editor-pane" id="editor"></section>
+
+    <section class="preview-pane">
+      <div class="prev-box"><div id="prev-stage" class="prev-stage"></div></div>
+      <div class="prev-phases" id="prev-phases"></div>
+      <p class="hint">Aperçu de l’écran de projection. Les textes trop longs rapetissent automatiquement.</p>
+    </section>
+  </section>
+
+  <!-- ======================= ANIMER ======================= -->
+  <section class="tab" id="tab-live" hidden>
+    <div class="live-main">
+      <div class="live-head">
+        <div class="now" id="lv-now"></div>
+        <div class="media-state" id="lv-media"></div>
+      </div>
+      <div class="prev-box"><div id="live-stage" class="prev-stage"></div></div>
+      <div class="ctrl-main">
+        <button class="btn big" id="lv-prev" type="button" aria-label="Revenir en arrière">◀</button>
+        <button class="btn big gold primary" id="lv-next" type="button">Slide suivante</button>
+      </div>
+      <div class="ctrl-row" id="lv-extra"></div>
+      <div class="ctrl-row">
+        <button class="btn toggle" data-ov="qr" type="button">Code QR</button>
+        <button class="btn toggle" data-ov="board" type="button">Classement</button>
+        <button class="btn toggle" data-ov="black" type="button">Écran noir</button>
+        <button class="btn toggle" id="lv-music" type="button">♫ Musique de fond</button>
+        <label class="vol" title="Volume de la musique de fond"><span>Volume</span><input type="range" id="lv-music-vol" min="0" max="100" step="5"></label>
+      </div>
+      <p class="hint keys">Raccourcis : → ou espace pour avancer, ← reculer, P lecture/pause, M musique de fond, Q code QR, L classement, B écran noir.</p>
+    </div>
+
+    <aside class="live-side">
+      <div class="card" id="lv-stats-card"><h3 id="lv-stats-title">En direct</h3><div id="lv-stats"></div></div>
+      <div class="card" id="lv-notes-card"><h3>Notes</h3><p id="lv-notes" class="notes"></p></div>
+      <div class="card"><h3>Déroulé</h3><ol class="plan" id="lv-plan"></ol></div>
+      <div class="card"><h3>Participants <span id="lv-pcount"></span></h3><ol class="players" id="lv-players"></ol></div>
+      <div class="card" id="lv-join-card"><h3>Connexion des téléphones</h3><div id="lv-join"></div></div>
+      <div class="card"><h3>Nouvelle session</h3>
+        <p class="small">Pour une répétition ou une nouvelle soirée : efface les réponses et remet les scores à zéro.</p>
+        <div class="ctrl-row left">
+          <button class="btn" id="lv-reset-scores" type="button">Remettre les scores à zéro</button>
+          <button class="btn danger" id="lv-reset-all" type="button">Tout effacer (participants compris)</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+    <div class="modal-actions"><button class="btn" id="modal-cancel" type="button">Annuler</button><button class="btn gold" id="modal-ok" type="button">Confirmer</button></div>
+  </div>
+</div>
+
+<div class="gate" id="pin-gate" hidden>
+  <form class="gate-box" id="pin-form">
+    <img src="/assets/icone.svg" alt="">
+    <h1>Régie</h1>
+    <p>Pour préparer ou animer <b id="gate-title">cette soirée</b>, entrez son mot de passe (ou le mot de passe principal).</p>
+    <label class="gate-field"><span>Votre prénom</span><input id="name-input" maxlength="20" autocomplete="given-name" placeholder="Pour que les autres sachent qui modifie quoi"></label>
+    <label class="gate-field"><span>Mot de passe</span><input id="pin-input" type="password" autocomplete="current-password" maxlength="80"></label>
+    <p class="error" id="pin-error" role="alert"></p>
+    <button class="btn gold block" type="submit">Entrer dans la régie</button>
+    <p class="gate-note">Version installée sur un ordinateur : le mot de passe principal est le code à 4 chiffres affiché dans la fenêtre noire. <a href="/">Toutes les soirées</a></p>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+<div class="offline" id="offline">Serveur injoignable — vérifiez que la fenêtre noire est toujours ouverte.</div>
+
+<script src="/vendor/qrcode.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/assets/theme.js"></script>
+<script src="/assets/stage.js"></script>
+<script src="/assets/decors.js"></script>
+<script src="/assets/sons.js"></script>
+<script src="/assets/regie.js"></script>
+</body>
+</html>

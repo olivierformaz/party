@@ -1,0 +1,226 @@
+{
+  "title": "La grande cérémonie",
+  "slides": [
+    {
+      "id": "s1titre",
+      "type": "titre",
+      "title": "La grande cérémonie",
+      "subtitle": "Les prix de la soirée",
+      "background": "",
+      "notes": "Accueil. Laissez le rideau s'ouvrir, puis souhaitez la bienvenue. Ensuite → slide de connexion.",
+      "anim": "lumiere",
+      "intro": "amorce"
+    },
+    {
+      "id": "s2join",
+      "type": "rejoindre",
+      "title": "Rejoignez la cérémonie",
+      "subtitle": "Sortez vos téléphones : ce soir, c'est la salle qui vote.",
+      "notes": "Laissez 2-3 minutes pour que tout le monde se connecte. Les prénoms apparaissent en bas de l'écran.",
+      "anim": "etoiles",
+      "intro": ""
+    },
+    {
+      "id": "s3nuage",
+      "type": "nuage",
+      "question": "En un mot, votre film culte ?",
+      "maxWords": 3,
+      "time": 0,
+      "notes": "Échauffement. → ouvre les envois, → les clôt. Dans « Animer », vous pouvez masquer un mot déplacé.",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s4qcm",
+      "type": "qcm",
+      "question": "Quel film a remporté l'Oscar du meilleur film en 1998 ?",
+      "answers": [
+        {
+          "text": "Titanic",
+          "correct": true
+        },
+        {
+          "text": "Will Hunting",
+          "correct": false
+        },
+        {
+          "text": "L.A. Confidential",
+          "correct": false
+        },
+        {
+          "text": "Pour le pire et pour le meilleur",
+          "correct": false
+        }
+      ],
+      "media": null,
+      "time": 20,
+      "points": 1000,
+      "notes": "Les 4 films étaient nommés cette année-là. Réponse : Titanic (11 statuettes).",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s5vf",
+      "type": "qcm",
+      "question": "Vrai ou faux : « Casablanca » a été tourné en couleur.",
+      "answers": [
+        {
+          "text": "Vrai",
+          "correct": false
+        },
+        {
+          "text": "Faux",
+          "correct": true
+        }
+      ],
+      "media": null,
+      "time": 15,
+      "points": 1000,
+      "notes": "Faux : tourné en noir et blanc en 1942.",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s6video",
+      "type": "video",
+      "title": "",
+      "media": {
+        "src": "/media/compte-a-rebours-demo.mp4",
+        "kind": "video",
+        "start": null,
+        "end": null,
+        "autoplay": true
+      },
+      "notes": "Exemple de vidéo (elle démarre seule). Remplacez-la par votre montage d'extraits de films.",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s7apres",
+      "type": "qcm",
+      "question": "Dans la vidéo, quelle phrase s'affichait à la fin ?",
+      "answers": [
+        {
+          "text": "Silence, on tourne !",
+          "correct": true
+        },
+        {
+          "text": "Moteur… action !",
+          "correct": false
+        },
+        {
+          "text": "Coupez !",
+          "correct": false
+        },
+        {
+          "text": "C'est dans la boîte !",
+          "correct": false
+        }
+      ],
+      "media": null,
+      "time": 20,
+      "points": 1000,
+      "notes": "Exemple de question posée APRÈS une slide vidéo.",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s8son",
+      "type": "qcm",
+      "question": "Blind test : quel instrument imite cette fanfare ?",
+      "answers": [
+        {
+          "text": "La trompette",
+          "correct": true
+        },
+        {
+          "text": "Le violon",
+          "correct": false
+        },
+        {
+          "text": "Le piano",
+          "correct": false
+        },
+        {
+          "text": "La harpe",
+          "correct": false
+        }
+      ],
+      "media": {
+        "src": "/media/fanfare-demo.mp3",
+        "kind": "audio",
+        "start": null,
+        "end": null,
+        "autoplay": true
+      },
+      "time": 20,
+      "points": 2000,
+      "notes": "Exemple de question AVEC un extrait sonore : le son démarre seul, → affiche les réponses. Points doublés.",
+      "anim": "",
+      "intro": ""
+    },
+    {
+      "id": "s9entracte",
+      "type": "entracte",
+      "title": "Entracte",
+      "text": "Le buffet est ouvert : popcorn, bulles et petits fours.",
+      "endText": "La cérémonie reprend !",
+      "minutes": 15,
+      "autostart": true,
+      "chime": true,
+      "media": null,
+      "notes": "Le compte à rebours démarre tout seul (aussi sur les téléphones). Dans « Animer » : pause, ±1 min, recommencer.",
+      "anim": "popcorn",
+      "intro": ""
+    },
+    {
+      "id": "s10class",
+      "type": "classement",
+      "title": "Classement à mi-parcours",
+      "count": 10,
+      "progressive": true,
+      "notes": "Chaque → révèle une étape : places 4 à 10, puis 3e, 2e et enfin le 1er.",
+      "anim": "marquise",
+      "intro": ""
+    },
+    {
+      "id": "s11vote",
+      "type": "vote",
+      "title": "Oscar du meilleur décor",
+      "question": "Quel lieu de l'école mérite la statuette ?",
+      "nominees": [
+        {
+          "name": "La salle des maîtres",
+          "image": ""
+        },
+        {
+          "name": "Le labo de chimie",
+          "image": ""
+        },
+        {
+          "name": "La cafétéria",
+          "image": ""
+        },
+        {
+          "name": "Le bureau de la direction",
+          "image": ""
+        }
+      ],
+      "time": 0,
+      "live": false,
+      "notes": "→ ouvre le vote, → le clôt (« Les votes sont clos… »), → ouvre l'enveloppe. Ménagez le suspense !",
+      "anim": "paillettes",
+      "intro": ""
+    },
+    {
+      "id": "s12fin",
+      "type": "titre",
+      "title": "Merci et bonne soirée !",
+      "subtitle": "Place à la fête",
+      "background": "",
+      "notes": "Fin de la cérémonie.",
+      "anim": "gala",
+      "intro": ""
+    }
+  ]
+}
